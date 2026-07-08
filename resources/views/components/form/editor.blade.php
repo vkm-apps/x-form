@@ -306,26 +306,6 @@
             </div>
         </div>
 
-        {{-- DECREASE INDENT --}}
-        {{--            <button--}}
-        {{--                type="button"--}}
-        {{--                @click="action.changeIndent(false)"--}}
-        {{--                class="p-1 hover:bg-black/5 dark:hover:bg-white/5 text-black dark:text-white hover:cursor-pointer rounded-sm flex items-center gap-1 text-sm"--}}
-        {{--                title="{{ __('Decrease Indent') }}"--}}
-        {{--            >--}}
-        {{--                <svg xmlns="http://www.w3.org/2000/svg" class="{{ $icon_size }}" viewBox="0 -960 960 960" fill="currentColor"><path d="M120-120v-80h720v80H120Zm320-160v-80h400v80H440Zm0-160v-80h400v80H440Zm0-160v-80h400v80H440ZM120-760v-80h720v80H120Zm160 440L120-480l160-160v320Z"/></svg>--}}
-        {{--            </button>--}}
-
-        {{-- INCREASE INDENT --}}
-        {{--            <button--}}
-        {{--                type="button"--}}
-        {{--                @click="action.changeIndent(true)"--}}
-        {{--                class="p-1 hover:bg-black/5 dark:hover:bg-white/5 text-black dark:text-white hover:cursor-pointer rounded-sm flex items-center gap-1 text-sm"--}}
-        {{--                title="{{ __('Increase Indent') }}"--}}
-        {{--            >--}}
-        {{--                <svg xmlns="http://www.w3.org/2000/svg" class="{{ $icon_size }}" viewBox="0 -960 960 960" fill="currentColor"><path d="M120-120v-80h720v80H120Zm320-160v-80h400v80H440Zm0-160v-80h400v80H440Zm0-160v-80h400v80H440ZM120-760v-80h720v80H120Zm0 440v-320l160 160-160 160Z"/></svg>--}}
-        {{--            </button>--}}
-
         {{-- BULLETED LIST --}}
         <button
             type="button"
@@ -410,48 +390,50 @@
                 <div
                     class="bg-white/80 dark:bg-black/90 backdrop-blur-4xl rounded-2xl shadow max-w-4xl w-full p-8 max-h-screen overflow-y-auto"
                 >
-                <h2 class="text-lg font-bold mb-4">Add YouTube Video</h2>
-                <div class="flex flex-col gap-4 text-sm">
-                    <div>
-                        <label class="{{ config('x-form.label') }}">YouTube URL:</label>
-                        <div class="p-4 rounded-sm text-sm bg-blue-100 text-blue-900 mb-2">
-                            Please enter a valid YouTube video URL (https://www.youtube.com/embed/VIDEO_ID) or paste the
-                            embed iframe code. If you use embed code, make sure to check and adjust the width, height,
-                            and styles as needed.
+                    <h2 class="text-lg font-bold mb-4">Add YouTube Video</h2>
+                    <div class="flex flex-col gap-4 text-sm">
+                        <div>
+                            <label class="{{ config('x-form.label') }}">YouTube URL:</label>
+                            <div class="p-4 rounded-sm text-sm bg-blue-100 text-blue-900 mb-2">
+                                Please enter a valid YouTube video URL (https://www.youtube.com/embed/VIDEO_ID) or paste
+                                the
+                                embed iframe code. If you use embed code, make sure to check and adjust the width,
+                                height,
+                                and styles as needed.
+                            </div>
+                            <textarea x-model="video.youtubeUrl" class="{{ config('x-form.textarea') }}"></textarea>
                         </div>
-                        <textarea x-model="video.youtubeUrl" class="{{ config('x-form.textarea') }}"></textarea>
+
+                        <div>
+                            <label class="{{ config('x-form.label') }}">Video Title (Accessibility):</label>
+                            <input type="text" x-model="video.videoTitle" class="{{ config('x-form.input') }}">
+                        </div>
+
+                        <div>
+                            <label class="{{ config('x-form.label') }}">Custom Classes:</label>
+                            <input type="text" x-model="video.customClasses" class="{{ config('x-form.input') }}">
+                        </div>
+
+                        <div>
+                            <label class="{{ config('x-form.label') }}">Custom Styles:</label>
+                            <input type="text" x-model="video.customStyles" class="{{ config('x-form.input') }}">
+                        </div>
                     </div>
 
-                    <div>
-                        <label class="{{ config('x-form.label') }}">Video Title (Accessibility):</label>
-                        <input type="text" x-model="video.videoTitle" class="{{ config('x-form.input') }}">
+                    <div class="flex justify-end mt-4">
+                        <button
+                            type="button"
+                            @click="video.showModal = false"
+                            class="px-4 py-2 mr-2 bg-gray-300 rounded"
+                        >{{ __('Cancel') }}</button>
+                        <button
+                            type="button"
+                            @click="video.add()"
+                            class="px-4 py-2 bg-blue-500 text-white rounded"
+                        >{{ __('Insert') }}</button>
                     </div>
-
-                    <div>
-                        <label class="{{ config('x-form.label') }}">Custom Classes:</label>
-                        <input type="text" x-model="video.customClasses" class="{{ config('x-form.input') }}">
-                    </div>
-
-                    <div>
-                        <label class="{{ config('x-form.label') }}">Custom Styles:</label>
-                        <input type="text" x-model="video.customStyles" class="{{ config('x-form.input') }}">
-                    </div>
-                </div>
-
-                <div class="flex justify-end mt-4">
-                    <button
-                        type="button"
-                        @click="video.showModal = false"
-                        class="px-4 py-2 mr-2 bg-gray-300 rounded"
-                    >{{ __('Cancel') }}</button>
-                    <button
-                        type="button"
-                        @click="video.add()"
-                        class="px-4 py-2 bg-blue-500 text-white rounded"
-                    >{{ __('Insert') }}</button>
                 </div>
             </div>
-        </div>
         </template>
 
         {{-- IMAGE LINK INSERT --}}
@@ -469,331 +451,520 @@
                 <div
                     x-show="image.showModal"
                     x-trap="image.showModal"
-                    class="fixed inset-0 flex items-center justify-center backdrop-blur-sm bg-black/50 z-[99999]"
+                    class="fixed inset-0 flex items-center justify-center backdrop-blur-sm bg-black/50 z-99999"
                     wire:ignore
                     x-cloak
                 >
-                    <div
-                        class="bg-white/80 dark:bg-black/90 backdrop-blur-4xl rounded-2xl shadow max-w-4xl w-full p-8 max-h-screen overflow-y-auto"
-                    >
-                    {{-- IMAGE INPUTS --}}
-                    <div class="w-full my-4" x-data>
-                        <label for="image_url" class="{{ config('x-form.label') }}">
-                            Image URL <span class="text-xs text-red-500">*</span>
-                        </label>
+                    <div class="bg-white dark:bg-zinc-900 border border-gray-200/50 dark:border-zinc-800/50 rounded-3xl shadow-xl max-w-4xl w-full p-8 max-h-[90vh] overflow-y-auto transition-all duration-300">
 
-                        <input
-                            id="{{ $uuid }}_image_url"
-                            type="text"
-                            x-model="image.src"
-                            @input="image.init()"
-                            class="{{ config('x-form.input') }}"
-                            placeholder="Enter the url link of the image you would like to insert..."
-                        />
-
-                        <!-- Informative hint -->
-                        <p class="text-xs text-gray-500 mt-1">
-                            Please use a <span class="font-medium">secure (https)</span> URL to a
-                            <span class="font-medium">copyright-free</span> image.
-                        </p>
-
-                        <!-- Optional: Warning if input doesn't meet https requirement -->
-                        <template x-if="image.src && !image.src.startsWith('https://')">
-                            <p class="text-xs text-red-600 mt-1">
-                                ⚠️ URL must start with <span class="font-semibold">https://</span>
-                            </p>
-                        </template>
-                    </div>
-
-                    <div x-show="image.src">
-                        <div class="w-full my-4">
+                        {{-- IMAGE INPUTS --}}
+                        <div class="w-full my-4 space-y-1.5" x-data>
                             <label
-                                for="image_alt_text"
-                                class="{{ config('x-form.label') }}"
+                                for="{{ $uuid }}_image_url"
+                                class="{{ config('x-form.label') }} flex items-center gap-1 text-[11px] font-semibold text-gray-400 dark:text-zinc-500 uppercase tracking-wider"
                             >
-                                ALT Text <span class="text-xs text-red-500">*</span>
+                                Image URL <span class="text-xs text-red-500">*</span>
                             </label>
 
                             <input
-                                id="{{ $uuid }}_image_alt_text"
+                                id="{{ $uuid }}_image_url"
                                 type="text"
-                                x-model="image.alt"
-                                class="{{ config('x-form.input') }}"
-                                placeholder="Enter the alt title text for your image"
+                                x-model="image.src"
+                                @input="image.init()"
+                                class="{{ config('x-form.input') }} w-full text-sm bg-gray-50 dark:bg-zinc-950/40 border border-gray-200 dark:border-zinc-850 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-950/30 focus:border-blue-500 transition duration-200"
+                                placeholder="Enter the url link of the image you would like to insert..."
                             />
+
+                            <!-- Informative hint -->
+                            <p class="text-xs text-gray-400 dark:text-zinc-500 mt-1">
+                                Please use a
+                                <span class="font-medium text-gray-500 dark:text-zinc-400">secure (https)</span> URL to
+                                a
+                                <span class="font-medium text-gray-500 dark:text-zinc-400">copyright-free</span> image.
+                            </p>
+
+                            <!-- Optional: Warning if input doesn't meet https requirement -->
+                            <template x-if="image.src && !image.src.startsWith('https://')">
+                                <p class="text-xs text-red-500 dark:text-red-400 mt-1 flex items-center gap-1.5">
+                                    <span>⚠️</span> URL must start with <span class="font-semibold">https://</span>
+                                </p>
+                            </template>
                         </div>
 
-                        <div class="mt-4 w-full flex justify-center mb-4">
-                            <img
-                                x-show="image.src"
-                                :src="image.src"
-                                :style="{
+                        <!-- Edit Panels & Canvas (Visible only when source is set) -->
+                        <div x-show="image.src" class="space-y-6" x-cloak>
+
+                            <!-- Alt Text Input -->
+                            <div class="w-full space-y-1.5">
+                                <label
+                                    for="{{ $uuid }}_image_alt_text"
+                                    class="{{ config('x-form.label') }} flex items-center gap-1 text-[11px] font-semibold text-gray-400 dark:text-zinc-500 uppercase tracking-wider"
+                                >
+                                    ALT Text <span class="text-xs text-red-500">*</span>
+                                </label>
+
+                                <input
+                                    id="{{ $uuid }}_image_alt_text"
+                                    type="text"
+                                    x-model="image.alt"
+                                    class="{{ config('x-form.input') }} w-full text-sm bg-gray-50 dark:bg-zinc-950/40 border border-gray-200 dark:border-zinc-850 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-950/30 focus:border-blue-500 transition duration-200"
+                                    placeholder="Enter the alt title text for your image"
+                                />
+                            </div>
+
+                            <!-- Image Preview Canvas -->
+                            <div class="mt-6 flex justify-center p-6 bg-gray-50 dark:bg-zinc-950 rounded-2xl border border-dashed border-gray-200 dark:border-zinc-800/80 relative overflow-hidden min-h-55 items-center">
+                                <!-- Transparent Grid Background for Previews -->
+                                <div class="absolute inset-0 opacity-[0.03] dark:opacity-[0.08] bg-[linear-gradient(45deg,#000_25%,transparent_25%),linear-gradient(-45deg,#000_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#000_75%),linear-gradient(-45deg,transparent_75%,#000_75%)] bg-size-[16px_16px] bg-position-[0_0,0_8px,8px_-8px,-8px_0]"></div>
+
+                                <img
+                                    x-show="image.src"
+                                    :src="image.src"
+                                    :style="{
                                       float: image.float,
                                       width: image.width+'px',
-                                      height: image.height+'px',
+                                      height: image.heightAuto ? 'auto' : image.height+'px',
                                       border: image.borderWidth+'px solid '+image.borderColor,
                                       borderRadius: image.borderRadius+'px',
                                       opacity: image.opacity
                                     }"
-                                class="shadow"
-                            />
-                        </div>
+                                    class="relative z-10 object-contain transition-all duration-200"
+                                />
 
-                        <div
-                            class="w-full flex flex-col gap-2"
-                        >
-                            <div x-show="image.range == 1" class="flex items-center w-full gap-4">
-                                <!-- Width Slider and Input -->
-                                <div class="flex items-center flex-grow gap-2">
-                                    <input
-                                        type="range"
-                                        id="{{ $uuid }}_image_width"
-                                        min="0"
-                                        max="1000"
-                                        step="1"
-                                        x-model="image.width"
-                                        @input.throttle.100ms="image.changeImageDimensions('w', $el.value)"
-                                        class="w-full h-2 accent-blue-500"
-                                    />
-
-                                    <div class="relative">
-                                        <span class="absolute left-1 top-1/2 -translate-y-1/2 text-gray-400 text-xs">W</span>
-                                        <input
-                                            type="number"
-                                            min="0"
-                                            max="1000"
-                                            step="1"
-                                            x-model="image.width"
-                                            @input="image.changeImageDimensions('w', $el.value)"
-                                            class="pl-5 w-16 text-xs border border-gray-300 rounded-md py-1 px-1 text-gray-700 focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                                <div
+                                    x-show="!image.src"
+                                    class="text-center relative z-10 flex flex-col items-center gap-2"
+                                >
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        class="h-10 w-10 text-gray-300 dark:text-zinc-750"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                        stroke-width="1.5"
+                                    >
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
                                         />
+                                    </svg>
+                                    <span class="text-xs text-gray-400 dark:text-zinc-655 font-medium">Image Preview Canvas</span>
+                                </div>
+                            </div>
+
+                            <!-- Controls Section -->
+                            <div class="w-full flex flex-col gap-4">
+
+                                <!-- Range 1: Resize Panel (Option 1 Two-Row Design) -->
+                                <div
+                                    x-show="image.range == 1"
+                                    class="w-full bg-gray-50/50 dark:bg-zinc-950/20 rounded-2xl p-5 space-y-4"
+                                >
+                                    <!-- Dimensions inputs & link switches -->
+                                    <div class="flex items-center justify-between gap-4">
+                                        <!-- Width Input Group -->
+                                        <div class="flex-1">
+                                            <label class="block text-[11px] font-semibold text-gray-400 dark:text-zinc-500 uppercase tracking-wider mb-1">Width</label>
+                                            <div class="relative flex items-center bg-white dark:bg-zinc-900/50 border border-gray-200 dark:border-zinc-800 rounded-lg focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100 dark:focus-within:ring-blue-950/30 transition px-2.5 py-1.5">
+                                                <span class="text-gray-400 text-xs font-semibold mr-1.5 select-none">W</span>
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    max="1000"
+                                                    step="1"
+                                                    x-model="image.width"
+                                                    @input="image.changeImageDimensions('w', $el.value)"
+                                                    class="w-full text-xs font-semibold bg-transparent border-0 p-0 text-gray-800 dark:text-zinc-100 focus:outline-none focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                                />
+                                                <span class="text-[10px] text-gray-400 font-medium ml-1 select-none">PX</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Aspect Ratio Link Toggle -->
+                                        <div class="flex items-end h-full pt-5">
+                                            <button
+                                                type="button"
+                                                @click="image.changeConstraint()"
+                                                class="w-8 h-8 flex items-center justify-center rounded-lg border transition-all duration-200 focus:outline-none"
+                                                :class="image.constraint ? 'bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-900 text-blue-600 dark:text-blue-400 shadow-sm shadow-blue-50/50 dark:shadow-none' : 'bg-white dark:bg-zinc-900 border-gray-200 dark:border-zinc-800 text-gray-500 hover:bg-gray-50 dark:hover:bg-zinc-800/80 hover:text-gray-700'"
+                                                :title="image.constraint ? 'Aspect Ratio Locked' : 'Aspect Ratio Unlocked'"
+                                            >
+                                                <!-- Linked -->
+                                                <svg
+                                                    x-show="image.constraint"
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    width="18"
+                                                    height="18"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    stroke-width="2"
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round"
+                                                >
+                                                    <path d="M9 17H7A5 5 0 0 1 7 7h2" />
+                                                    <path d="M15 7h2a5 5 0 0 1 0 10h-2" />
+                                                    <line x1="8" y1="12" x2="16" y2="12" />
+                                                </svg>
+                                                <!-- Unlinked -->
+                                                <svg
+                                                    x-show="!image.constraint"
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    width="18"
+                                                    height="18"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    stroke-width="2"
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round"
+                                                >
+                                                    <path d="M9 17H7A5 5 0 0 1 7 7h2" />
+                                                    <path d="M15 7h2a5 5 0 0 1 4 8" />
+                                                    <line x1="8" y1="12" x2="12" y2="12" />
+                                                    <line x1="3" y1="3" x2="21" y2="21" />
+                                                </svg>
+                                            </button>
+                                        </div>
+
+                                        <!-- Height Input Group -->
+                                        <div class="flex-1">
+                                            <div class="flex justify-between items-center mb-1">
+                                                <label class="block text-[11px] font-semibold text-gray-400 dark:text-zinc-500 uppercase tracking-wider">Height</label>
+                                                <button
+                                                    type="button"
+                                                    @click="image.heightAuto = !image.heightAuto"
+                                                    class="text-[9px] font-bold px-1.5 py-0.5 rounded transition tracking-wide focus:outline-none"
+                                                    :class="image.heightAuto ? 'bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/50 shadow-sm shadow-emerald-50/50 dark:shadow-none' : 'bg-gray-105 text-gray-500 border border-transparent hover:bg-gray-200 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700'"
+                                                >
+                                                    AUTO
+                                                </button>
+                                            </div>
+                                            <div
+                                                class="relative flex items-center border rounded-lg transition-all duration-200 px-2.5 py-1.5"
+                                                :class="image.heightAuto ? 'bg-gray-100 dark:bg-zinc-900 border-gray-200 dark:border-zinc-800 select-none opacity-60' : 'bg-white dark:bg-zinc-900/50 border-gray-200 dark:border-zinc-800 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100 dark:focus-within:ring-blue-950/30'"
+                                            >
+                                                <span class="text-gray-400 text-xs font-semibold mr-1.5">H</span>
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    max="1000"
+                                                    step="1"
+                                                    x-model="image.height"
+                                                    :disabled="image.heightAuto"
+                                                    @input="image.changeImageDimensions('h', $el.value)"
+                                                    class="w-full text-xs font-semibold bg-transparent border-0 p-0 focus:outline-none focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                                    :class="image.heightAuto ? 'text-gray-400 dark:text-zinc-600' : 'text-gray-800 dark:text-zinc-100'"
+                                                    placeholder="Auto"
+                                                />
+                                                <span class="text-[10px] text-gray-400 font-medium ml-1">PX</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Sliders block -->
+                                    <div class="space-y-3 pt-2 border-t border-gray-100 dark:border-zinc-850">
+                                        <!-- Width Slider -->
+                                        <div class="space-y-1">
+                                            <div class="flex justify-between text-[11px] text-gray-400 dark:text-zinc-500 font-medium">
+                                                <span>Width Scale</span>
+                                                <span
+                                                    x-text="image.width + 'px'"
+                                                    class="text-gray-600 dark:text-zinc-300 font-semibold"
+                                                ></span>
+                                            </div>
+                                            <div class="flex items-center">
+                                                <input
+                                                    type="range"
+                                                    id="{{ $uuid }}_image_width"
+                                                    min="0"
+                                                    max="1000"
+                                                    step="1"
+                                                    x-model="image.width"
+                                                    @input.throttle.100ms="image.changeImageDimensions('w', $el.value)"
+                                                    class="w-full h-1.5 bg-gray-200 dark:bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-blue-600 dark:accent-blue-500 focus:outline-none"
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <!-- Height Slider -->
+                                        <div
+                                            class="space-y-1 transition-opacity duration-200"
+                                            :class="image.heightAuto ? 'opacity-40 pointer-events-none' : ''"
+                                        >
+                                            <div class="flex justify-between text-[11px] text-gray-400 dark:text-zinc-500 font-medium">
+                                                <span>Height Scale</span>
+                                                <span
+                                                    x-text="image.heightAuto ? 'Auto' : image.height + 'px'"
+                                                    class="text-gray-600 dark:text-zinc-300 font-semibold"
+                                                ></span>
+                                            </div>
+                                            <div class="flex items-center">
+                                                <input
+                                                    type="range"
+                                                    id="{{ $uuid }}_image_height"
+                                                    min="0"
+                                                    max="1000"
+                                                    step="1"
+                                                    x-model="image.height"
+                                                    :disabled="image.heightAuto"
+                                                    @input.throttle.100ms="image.changeImageDimensions('h', $el.value)"
+                                                    class="w-full h-1.5 bg-gray-200 dark:bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-blue-600 dark:accent-blue-500 focus:outline-none"
+                                                />
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <!-- Height Slider and Input -->
-                                <div class="flex items-center flex-grow gap-2">
-                                    <input
-                                        type="range"
-                                        id="{{ $uuid }}_image_height"
-                                        min="0"
-                                        max="1000"
-                                        step="1"
-                                        x-model="image.height"
-                                        @input.throttle.100ms="image.changeImageDimensions('h', $el.value)"
-                                        class="w-full h-2 accent-blue-500"
-                                    />
+                                <!-- Range 2: Border Width & Color Panel -->
+                                <div
+                                    x-show="image.range == 2"
+                                    class="w-full bg-gray-50/50 dark:bg-zinc-950/20 border border-gray-150 dark:border-zinc-800/60 rounded-2xl p-5 space-y-4"
+                                >
+                                    <div class="flex items-center justify-between gap-4">
+                                        <!-- Width Input -->
+                                        <div class="flex-1">
+                                            <label class="block text-[11px] font-semibold text-gray-400 dark:text-zinc-500 uppercase tracking-wider mb-1">Border
+                                                Width</label>
+                                            <div class="relative flex items-center bg-white dark:bg-zinc-900/50 border border-gray-200 dark:border-zinc-800 rounded-lg focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100 dark:focus-within:ring-blue-950/30 transition px-2.5 py-1.5">
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    max="100"
+                                                    step="1"
+                                                    x-model="image.borderWidth"
+                                                    class="w-full text-xs font-semibold bg-transparent border-0 p-0 text-gray-800 dark:text-zinc-100 focus:outline-none focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                                />
+                                                <span class="text-[10px] text-gray-400 font-medium ml-1 select-none">PX</span>
+                                            </div>
+                                        </div>
 
-                                    <div class="relative">
-                                        <span class="absolute left-1 top-1/2 -translate-y-1/2 text-gray-400 text-xs">H</span>
-                                        <input
-                                            type="number"
-                                            min="0"
-                                            max="1000"
-                                            step="1"
-                                            x-model="image.height"
-                                            @input="image.changeImageDimensions('h', $el.value)"
-                                            class="pl-5 w-16 text-xs border border-gray-300 rounded-md py-1 px-1 text-gray-700 focus:ring-2 focus:ring-blue-400 focus:outline-none"
-                                        />
+                                        <!-- Color Picker -->
+                                        <div class="shrink-0">
+                                            <label class="block text-[11px] font-semibold text-gray-400 dark:text-zinc-500 uppercase tracking-wider mb-1">Border
+                                                Color</label>
+                                            <div class="flex items-center gap-2 bg-white dark:bg-zinc-900/50 border border-gray-200 dark:border-zinc-800 rounded-lg p-1">
+                                                <input
+                                                    type="color"
+                                                    :value="image.borderColor"
+                                                    @input="image.setBorderColor($el.value)"
+                                                    class="w-8 h-8 rounded-md border border-gray-200 dark:border-zinc-700 cursor-pointer overflow-hidden p-0 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:border-0"
+                                                />
+                                                <span
+                                                    x-text="image.borderColor"
+                                                    class="text-xs font-mono font-medium text-gray-500 dark:text-zinc-400 pr-2 select-all uppercase"
+                                                ></span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Slider -->
+                                    <div class="space-y-1 pt-2 border-t border-gray-100 dark:border-zinc-850">
+                                        <div class="flex justify-between text-[11px] text-gray-400 dark:text-zinc-500 font-medium">
+                                            <span>Border Thickness</span>
+                                            <span
+                                                x-text="image.borderWidth + 'px'"
+                                                class="text-gray-600 dark:text-zinc-300 font-semibold"
+                                            ></span>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input
+                                                type="range"
+                                                id="{{ $uuid }}_image_border"
+                                                min="0"
+                                                max="100"
+                                                step="1"
+                                                x-model="image.borderWidth"
+                                                class="w-full h-1.5 bg-gray-200 dark:bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-blue-600 dark:accent-blue-500 focus:outline-none"
+                                            />
+                                        </div>
                                     </div>
                                 </div>
 
-                                <!-- Aspect Ratio Toggle Button -->
-                                <button
-                                    type="button"
-                                    @click="image.changeConstraint()"
-                                    class="w-8 h-8 flex items-center justify-center border border-gray-300 rounded-md hover:bg-gray-100 transition"
+                                <!-- Range 3: Border Radius Panel -->
+                                <div
+                                    x-show="image.range == 3"
+                                    class="w-full bg-gray-50/50 dark:bg-zinc-950/20 border border-gray-150 dark:border-zinc-800/60 rounded-2xl p-5 space-y-4"
                                 >
-                                    <!-- Locked Aspect -->
-                                    <svg
-                                        x-show="image.constraint"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        width="20"
-                                        height="20"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="2"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        class="stroke-gray-600"
+                                    <div class="flex items-center justify-between gap-4">
+                                        <div class="flex-1">
+                                            <label class="block text-[11px] font-semibold text-gray-400 dark:text-zinc-500 uppercase tracking-wider mb-1">Corner
+                                                Roundness</label>
+                                            <div class="relative flex items-center bg-white dark:bg-zinc-900/50 border border-gray-200 dark:border-zinc-800 rounded-lg focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100 dark:focus-within:ring-blue-950/30 transition px-2.5 py-1.5">
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    max="100"
+                                                    step="1"
+                                                    x-model="image.borderRadius"
+                                                    class="w-full text-xs font-semibold bg-transparent border-0 p-0 text-gray-800 dark:text-zinc-100 focus:outline-none focus:ring-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                                />
+                                                <span class="text-[10px] text-gray-400 font-medium ml-1 select-none">PX</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Slider -->
+                                    <div class="space-y-1 pt-2 border-t border-gray-100 dark:border-zinc-850">
+                                        <div class="flex justify-between text-[11px] text-gray-400 dark:text-zinc-500 font-medium">
+                                            <span>Radius Scale</span>
+                                            <span
+                                                x-text="image.borderRadius + 'px'"
+                                                class="text-gray-600 dark:text-zinc-300 font-semibold"
+                                            ></span>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input
+                                                type="range"
+                                                id="{{ $uuid }}_image_radius"
+                                                min="0"
+                                                max="100"
+                                                step="1"
+                                                x-model="image.borderRadius"
+                                                class="w-full h-1.5 bg-gray-200 dark:bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-blue-600 dark:accent-blue-500 focus:outline-none"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Range 4: Opacity Panel -->
+                                <div
+                                    x-show="image.range == 4"
+                                    class="w-full bg-gray-50/50 dark:bg-zinc-950/20 border border-gray-150 dark:border-zinc-800/60 rounded-2xl p-5 space-y-4"
+                                >
+                                    <div class="space-y-1">
+                                        <div class="flex justify-between text-[11px] text-gray-400 dark:text-zinc-500 font-medium">
+                                            <span>Opacity Level</span>
+                                            <span
+                                                x-text="Math.round(image.opacity * 100) + '%'"
+                                                class="text-gray-600 dark:text-zinc-300 font-semibold"
+                                            ></span>
+                                        </div>
+                                        <div class="flex items-center">
+                                            <input
+                                                type="range"
+                                                id="{{ $uuid }}_image_brightness"
+                                                min="0"
+                                                max="1"
+                                                step="0.1"
+                                                x-model="image.opacity"
+                                                class="w-full h-1.5 bg-gray-200 dark:bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-blue-600 dark:accent-blue-500 focus:outline-none"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Navigation Tabs Bar (Unified Segmented Control) -->
+                                <div class="w-full bg-gray-100/80 dark:bg-zinc-800/80 rounded-2xl p-1 grid grid-cols-4 gap-1.5 border border-gray-200/20">
+                                    <button
+                                        type="button"
+                                        @click="image.setRange(1)"
+                                        class="py-2.5 px-3 text-xs font-semibold rounded-xl transition-all duration-200 focus:outline-none flex items-center justify-center gap-1.5 cursor-pointer"
+                                        :class="image.range == 1 ? 'bg-white dark:bg-zinc-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 hover:text-gray-800 dark:hover:text-zinc-300'"
                                     >
-                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                        <path d="M3 3m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z" />
-                                    </svg>
+                                        Resize
+                                    </button>
 
-                                    <!-- Unlocked Aspect -->
-                                    <svg
-                                        x-show="!image.constraint"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        width="20"
-                                        height="20"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="2"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        class="stroke-gray-600"
+                                    <button
+                                        type="button"
+                                        @click="image.setRange(2)"
+                                        class="py-2.5 px-3 text-xs font-semibold rounded-xl transition-all duration-200 focus:outline-none flex items-center justify-center gap-1.5 cursor-pointer"
+                                        :class="image.range == 2  ? 'bg-white dark:bg-zinc-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 hover:text-gray-800 dark:hover:text-zinc-300'"
                                     >
-                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                        <path d="M8 4h10a2 2 0 0 1 2 2v10m-.584 3.412a2 2 0 0 1 -1.416 .588h-12a2 2 0 0 1 -2 -2v-12c0 -.552 .224 -1.052 .586 -1.414" />
-                                        <path d="M3 3l18 18" />
-                                    </svg>
-                                </button>
+                                        Border
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        @click="image.setRange(3)"
+                                        class="py-2.5 px-3 text-xs font-semibold rounded-xl transition-all duration-200 focus:outline-none flex items-center justify-center gap-1.5 cursor-pointer"
+                                        :class="image.range == 3 ? 'bg-white dark:bg-zinc-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 hover:text-gray-800 dark:hover:text-zinc-300'"
+                                    >
+                                        Radius
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        @click="image.setRange(4)"
+                                        class="py-2.5 px-3 text-xs font-semibold rounded-xl transition-all duration-200 focus:outline-none flex items-center justify-center gap-1.5 cursor-pointer"
+                                        :class="image.range == 4 ? 'bg-white dark:bg-zinc-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 hover:text-gray-800 dark:hover:text-zinc-300'"
+                                    >
+                                        Opacity
+                                    </button>
+                                </div>
                             </div>
 
-
-                            <div
-                                x-show="image.range == 2"
-                                class="w-full flex items-center p-2 text-sm h-8 bg-transparent focus:outline-none"
-                            >
-                                <input
-                                    type="range"
-                                    id="{{ $uuid }}_image_border"
-                                    x-model="image.borderWidth"
-                                    class="w-full"
-                                    min="0"
-                                    max="100"
-                                    step="1"
-                                />
-
-                                <input
-                                    type="number"
-                                    min="0"
-                                    max="1000"
-                                    step="1"
-                                    class="ml-2 w-12 text-xs text-gray-700 border border-gray-300 rounded px-1 py-0.5 focus:outline-none"
-                                    x-model="image.borderWidth"
-                                />
-
-                                <input
-                                    type="color"
-                                    @input="image.setBorderColor($el.value)"
-                                    class="rounded-md h-6 w-12"
-                                />
-                            </div>
-
-                            <div
-                                x-show="image.range == 3"
-                                class="grow flex items-center p-2 text-sm h-8 bg-transparent focus:outline-none"
-                            >
-                                <input
-                                    type="range"
-                                    id="{{ $uuid }}_image_radius"
-                                    x-model="image.borderRadius"
-                                    class="w-full"
-                                    min="0"
-                                    max="100"
-                                    step="1"
-                                />
-
-                                <input
-                                    type="number"
-                                    min="0"
-                                    max="1000"
-                                    step="1"
-                                    class="ml-2 w-10 text-xs text-gray-700 border border-gray-300 rounded px-1 py-0.5 focus:outline-none"
-                                    x-model="image.borderRadius"
-                                />
-                            </div>
-
-                            <div
-                                x-show="image.range == 4"
-                                class="grow flex items-center p-2 text-sm h-8 bg-transparent focus:outline-none"
-                            >
-                                <input
-                                    type="range"
-                                    id="{{ $uuid }}_image_brightness"
-                                    x-model="image.opacity"
-                                    class="w-full"
-                                    min="0"
-                                    max="1"
-                                    step="0.1"
-                                />
-                            </div>
-
-                            <div class="w-full flex justify-center gap-2">
-                                <button
-                                    type="button"
-                                    @click="image.setRange(1)"
-                                    class="bg-gray-200 border border-gray-300/80 shadow hover:border-gray-300 text-black px-3 py-1 text-sm rounded-full min-w-20 hover:cursor-pointer"
+                            <!-- Image Placement Select -->
+                            <div class="w-full space-y-1.5">
+                                <label
+                                    for="{{ $uuid }}_image_alignment"
+                                    class="block text-[11px] font-semibold text-gray-400 dark:text-zinc-500 uppercase tracking-wider"
                                 >
-                                    Resize
-                                </button>
-
-                                <button
-                                    type="button"
-                                    @click="image.setRange(2)"
-                                    class="bg-gray-200 border border-gray-300/80 shadow hover:border-gray-300 text-black px-3 py-1 text-sm rounded-full min-w-20 hover:cursor-pointer"
-                                >
-                                    Border
-                                </button>
-
-                                <button
-                                    type="button"
-                                    @click="image.setRange(3)"
-                                    class="bg-gray-200 border border-gray-300/80 shadow hover:border-gray-300 text-black px-3 py-1 text-sm rounded-full min-w-20 hover:cursor-pointer"
-                                >
-                                    Border Radius
-                                </button>
-
-                                <button
-                                    type="button"
-                                    @click="image.setRange(4)"
-                                    class="bg-gray-200 border border-gray-300/80 shadow hover:border-gray-300 text-black px-3 py-1 text-sm rounded-full min-w-20 hover:cursor-pointer"
-                                >
-                                    Brightness
-                                </button>
+                                    Image placement
+                                </label>
+                                <div class="relative">
+                                    <select
+                                        id="{{ $uuid }}_image_alignment"
+                                        x-model="image.float"
+                                        class="w-full text-xs font-semibold bg-gray-55 dark:bg-zinc-950/40 border border-gray-200 dark:border-zinc-850 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-950/30 focus:border-blue-500 transition duration-200 appearance-none cursor-pointer text-gray-700 dark:text-zinc-200"
+                                    >
+                                        <option value="none">Inline (No Float)</option>
+                                        <option value="left">Float Left</option>
+                                        <option value="right">Float Right</option>
+                                    </select>
+                                    <!-- Custom Arrow Icon -->
+                                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-400 dark:text-zinc-600">
+                                        <svg
+                                            class="fill-current h-4 w-4"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            viewBox="0 0 20 20"
+                                        >
+                                            <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
+                                        </svg>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="w-full">
-                            <label
-                                for="image_alignment"
-                                class="block text-xs font-medium mt-1 mb-1"
-                            >Image placement:</label>
-                            <select
-                                id="{{ $uuid }}_image_alignment"
-                                x-model="image.float"
-                                class="rounded-sm border border-gray-300 bg-transparent p-1 w-full text-sm h-7"
-                            >
-                                <option value="none">None</option>
-                                <option value="left">Left</option>
-                                <option value="right">Right</option>
-                            </select>
+                        <!-- Bottom Modal Actions Group -->
+                        <div class="flex items-center justify-between border-t border-gray-100 dark:border-zinc-800/80 pt-6 mt-6 gap-3">
+                            <!-- Delete action -->
+                            <div>
+                                <template x-if="image.selectedImage">
+                                    <button
+                                        type="button"
+                                        @click="image.remove()"
+                                        class="bg-red-50 hover:bg-red-100 dark:bg-red-950/20 dark:hover:bg-red-950/40 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900/50 font-semibold text-xs tracking-wider uppercase px-4 py-2.5 rounded-xl transition duration-200 cursor-pointer"
+                                    >
+                                        Remove Image
+                                    </button>
+                                </template>
+                            </div>
+
+                            <!-- Save / Cancel actions -->
+                            <div class="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    @click="image.closeModal()"
+                                    class="bg-gray-100 hover:bg-gray-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-gray-700 dark:text-zinc-200 font-semibold text-xs tracking-wider uppercase px-4 py-2.5 rounded-xl transition duration-200 cursor-pointer"
+                                >
+                                    {{ __('Cancel') }}
+                                </button>
+
+                                <button
+                                    type="button"
+                                    @click="image.insertImage()"
+                                    class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs tracking-wider uppercase px-5 py-2.5 rounded-xl shadow-md shadow-blue-500/10 hover:shadow-lg transition-all duration-200 cursor-pointer"
+                                    x-text="image.selectedImage ? 'Update Image' : 'Insert Image'"
+                                >
+                                </button>
+                            </div>
                         </div>
                     </div>
-
-
-                    <button
-                        type="button"
-                        @click="image.insertImage()"
-                        class="mt-2 bg-blue-600 border-2 border-blue-600 text-sm text-white font-medium px-3 py-1 rounded hover:cursor-pointer hover:opacity-80"
-                        x-text="image.selectedImage ? 'Update Image' : 'Insert Image'"
-                    >
-                    </button>
-
-                    <button
-                        type="button"
-                        @click="image.closeModal()"
-                        class="mt-2 border-2 border-gray-500 text-sm text-gray-500 font-medium px-3 py-1 rounded hover:cursor-pointer hover:opacity-80"
-                    >
-                        {{ __('Cancel') }}
-                    </button>
-
-                    <template x-if="image.selectedImage">
-                        <button
-                            type="button"
-                            @click="image.remove()"
-                            class="mt-2 border-2 border-red-500 text-sm text-red-500 font-medium px-3 py-1 rounded hover:cursor-pointer hover:opacity-80"
-                        >
-                            {{ __('Remove Image') }}
-                        </button>
-                    </template>
                 </div>
-            </div>
-        </template>
-    </div>
+            </template>
+        </div>
 
         {{-- FILE MANAGER INSERT --}}
         @if($withFilemanager)
@@ -829,34 +1000,62 @@
         class="bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 shadow-xl rounded-lg p-1.5 space-y-0.5 z-[9999] w-48 text-sm select-none"
         wire:ignore
     >
-        <button type="button" @click="table.addRow('above')" class="w-full text-left px-2.5 py-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-700 rounded-md transition duration-150 flex items-center gap-2 text-zinc-700 dark:text-zinc-300 hover:cursor-pointer">
+        <button
+            type="button"
+            @click="table.addRow('above')"
+            class="w-full text-left px-2.5 py-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-700 rounded-md transition duration-150 flex items-center gap-2 text-zinc-700 dark:text-zinc-300 hover:cursor-pointer"
+        >
             <x-form.icon name="chevron-up" class="size-4" />
             Add Row Above
         </button>
-        <button type="button" @click="table.addRow('below')" class="w-full text-left px-2.5 py-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-700 rounded-md transition duration-150 flex items-center gap-2 text-zinc-700 dark:text-zinc-300 hover:cursor-pointer">
+        <button
+            type="button"
+            @click="table.addRow('below')"
+            class="w-full text-left px-2.5 py-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-700 rounded-md transition duration-150 flex items-center gap-2 text-zinc-700 dark:text-zinc-300 hover:cursor-pointer"
+        >
             <x-form.icon name="chevron-down" class="size-4" />
             Add Row Below
         </button>
         <div class="border-t border-zinc-100 dark:border-zinc-700 my-1"></div>
-        <button type="button" @click="table.addCol('left')" class="w-full text-left px-2.5 py-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-700 rounded-md transition duration-150 flex items-center gap-2 text-zinc-700 dark:text-zinc-300 hover:cursor-pointer">
+        <button
+            type="button"
+            @click="table.addCol('left')"
+            class="w-full text-left px-2.5 py-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-700 rounded-md transition duration-150 flex items-center gap-2 text-zinc-700 dark:text-zinc-300 hover:cursor-pointer"
+        >
             <x-form.icon name="chevron-left" class="size-4" />
             Add Column Left
         </button>
-        <button type="button" @click="table.addCol('right')" class="w-full text-left px-2.5 py-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-700 rounded-md transition duration-150 flex items-center gap-2 text-zinc-700 dark:text-zinc-300 hover:cursor-pointer">
+        <button
+            type="button"
+            @click="table.addCol('right')"
+            class="w-full text-left px-2.5 py-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-700 rounded-md transition duration-150 flex items-center gap-2 text-zinc-700 dark:text-zinc-300 hover:cursor-pointer"
+        >
             <x-form.icon name="chevron-right" class="size-4" />
             Add Column Right
         </button>
         <div class="border-t border-zinc-100 dark:border-zinc-700 my-1"></div>
-        <button type="button" @click="table.openEditModal()" class="w-full text-left px-2.5 py-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-700 rounded-md transition duration-150 flex items-center gap-2 text-zinc-700 dark:text-zinc-300 hover:cursor-pointer">
+        <button
+            type="button"
+            @click="table.openEditModal()"
+            class="w-full text-left px-2.5 py-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-700 rounded-md transition duration-150 flex items-center gap-2 text-zinc-700 dark:text-zinc-300 hover:cursor-pointer"
+        >
             <x-form.icon name="settings" class="size-4" />
             Table Settings
         </button>
         <div class="border-t border-zinc-100 dark:border-zinc-700 my-1"></div>
-        <button type="button" @click="table.deleteRow()" class="w-full text-left px-2.5 py-1.5 hover:bg-red-50 dark:hover:bg-red-950/30 text-red-600 dark:text-red-400 rounded-md transition duration-150 flex items-center gap-2 hover:cursor-pointer">
+        <button
+            type="button"
+            @click="table.deleteRow()"
+            class="w-full text-left px-2.5 py-1.5 hover:bg-red-50 dark:hover:bg-red-950/30 text-red-600 dark:text-red-400 rounded-md transition duration-150 flex items-center gap-2 hover:cursor-pointer"
+        >
             <x-form.icon name="trash" class="size-4" />
             Delete Row
         </button>
-        <button type="button" @click="table.deleteCol()" class="w-full text-left px-2.5 py-1.5 hover:bg-red-50 dark:hover:bg-red-950/30 text-red-600 dark:text-red-400 rounded-md transition duration-150 flex items-center gap-2 hover:cursor-pointer">
+        <button
+            type="button"
+            @click="table.deleteCol()"
+            class="w-full text-left px-2.5 py-1.5 hover:bg-red-50 dark:hover:bg-red-950/30 text-red-600 dark:text-red-400 rounded-md transition duration-150 flex items-center gap-2 hover:cursor-pointer"
+        >
             <x-form.icon name="trash" class="size-4" />
             Delete Column
         </button>
@@ -881,8 +1080,7 @@
         {!! $content !!}
     </div>
 
-
     @error($rule)
-    <div class="{{ config('x-form.error') }}">{!! $message !!}</div>
+        <div class="{{ config('x-form.error') }}">{!! $message !!}</div>
     @enderror
 </div>
