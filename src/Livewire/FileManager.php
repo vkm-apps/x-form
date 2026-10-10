@@ -169,22 +169,25 @@ class FileManager extends Component
             $temp_path = $file->getRealPath();
 
             // Check for viruses if is set in config
-            if (!$this->scanFile($temp_path)) {
+            if (! $this->scanFile($temp_path)) {
                 $this->error = 'The uploaded file contains a virus and cannot be uploaded.';
+
                 return;
             }
         } catch (ValidationException $e) {
             $this->error = $e->getMessage();
+
             return;
         } catch (RuntimeException $e) {
             $this->error = $e->getMessage();
+
             return;
         }
 
         $real_filename = $file->getClientOriginalName();
 
         // Check if file already exists in the directory
-        $file_fath = $this->current_path.'/'.$real_filename;
+        $file_fath = $this->current_path . '/' . $real_filename;
 
         // If the file already exists, append a unique ID to the filename
         if ($this->disk()->exists($file_fath)) {
@@ -193,7 +196,7 @@ class FileManager extends Component
             $extension = $file->getClientOriginalExtension();
 
             // Generate a new filename with uniqid()
-            $real_filename = $filenameWithoutExtension.'-'.uniqid().'.'.$extension;
+            $real_filename = $filenameWithoutExtension . '-' . uniqid() . '.' . $extension;
         }
 
         // Store the file with the updated (or original) filename
@@ -209,7 +212,7 @@ class FileManager extends Component
         $livewire_max = config('livewire.max_upload_size'); // KB
         $package_max = config('xform.disk.filesize');      // KB
 
-        $rules[] = 'max:'.$package_max
+        $rules[] = 'max:' . $package_max
             ? min($package_max, $livewire_max)
             : $livewire_max;
 
@@ -232,13 +235,14 @@ class FileManager extends Component
 
         // Check Windows reserved names
         $windows_reserved = [
-            'con','prn','aux','nul',
-            'com1','com2','com3','com4','com5','com6','com7','com8','com9',
-            'lpt1','lpt2','lpt3','lpt4','lpt5','lpt6','lpt7','lpt8','lpt9',
+            'con', 'prn', 'aux', 'nul',
+            'com1', 'com2', 'com3', 'com4', 'com5', 'com6', 'com7', 'com8', 'com9',
+            'lpt1', 'lpt2', 'lpt3', 'lpt4', 'lpt5', 'lpt6', 'lpt7', 'lpt8', 'lpt9',
         ];
 
         if (in_array($slug, $windows_reserved, true)) {
             $this->error = __('Invalid folder name. Avoid reserved system names and special characters.');
+
             return;
         }
 
@@ -251,6 +255,7 @@ class FileManager extends Component
             ]);
         } catch (ValidationException $e) {
             $this->error = $e->getMessage();
+
             return;
         }
 
@@ -273,16 +278,16 @@ class FileManager extends Component
         $path = $this->current_path;
 
         // Safety checks
-        if (!$path || $path === '/' || str_contains($path, '.')) {
+        if (! $path || $path === '/' || str_contains($path, '.')) {
             abort(404, 'Invalid directory path.');
         }
 
         $disk = $this->disk();
-        $disk_root = rtrim($disk->path(''), DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR;
-        $target_path = rtrim($disk->path($path), DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR;
+        $disk_root = rtrim($disk->path(''), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        $target_path = rtrim($disk->path($path), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
 
         // Ensure we don't delete outside root
-        if (!str_starts_with($target_path, $disk_root)) {
+        if (! str_starts_with($target_path, $disk_root)) {
             abort(403, 'Directory is outside allowed root.');
         }
 
@@ -298,7 +303,7 @@ class FileManager extends Component
             $this->loadGallery();
         } catch (Exception $e) {
             $this->error = 'Failed to delete directory. Check logs for details.';
-            logger()->error("Failed to delete directory {$path}: ".$e->getMessage());
+            logger()->error("Failed to delete directory {$path}: " . $e->getMessage());
             session()->flash('error', 'Failed to delete directory. Check logs for details.');
         }
     }
@@ -319,7 +324,7 @@ class FileManager extends Component
             ->value();
 
         // Safety check: ensure target is inside disk root
-        if (!str_starts_with($target_path, $disk_root)) {
+        if (! str_starts_with($target_path, $disk_root)) {
             // Don't allow operations outside the root
             return;
         }
@@ -329,7 +334,7 @@ class FileManager extends Component
             try {
                 $this->deleteFile($file);
             } catch (Exception $e) {
-                logger()->error("Failed to delete file {$file}: ".$e->getMessage());
+                logger()->error("Failed to delete file {$file}: " . $e->getMessage());
             }
         }
 
@@ -340,7 +345,7 @@ class FileManager extends Component
             try {
                 $disk->deleteDirectory($directory);
             } catch (Exception $e) {
-                logger()->error("Failed to delete directory {$directory}: ".$e->getMessage());
+                logger()->error("Failed to delete directory {$directory}: " . $e->getMessage());
             }
         }
     }
@@ -373,7 +378,7 @@ class FileManager extends Component
             ->replace(['\\', '//'], '/')
             ->value();
 
-        if (!str_starts_with($target_path, $disk_root)) {
+        if (! str_starts_with($target_path, $disk_root)) {
             abort(403, 'File is outside allowed root.');
         }
 
@@ -411,7 +416,7 @@ class FileManager extends Component
     {
         $scanner = config('x-form.disk.virus_scanner_command');
 
-        if (!$scanner) {
+        if (! $scanner) {
             // No scanner configured, skip scan
             return true;
         }
@@ -422,12 +427,12 @@ class FileManager extends Component
 
         // Resolve binary path
         $scanner_path = trim(shell_exec(
-            'command -v '.escapeshellarg($binary)
+            'command -v ' . escapeshellarg($binary),
         ));
 
-        if (!$scanner_path) {
+        if (! $scanner_path) {
             throw new RuntimeException(
-                "Virus scanner binary '{$binary}' is configured but not installed on the server."
+                "Virus scanner binary '{$binary}' is configured but not installed on the server.",
             );
         }
 
@@ -436,14 +441,14 @@ class FileManager extends Component
 
         // Build command with timeout
         $command = implode(' ', array_filter([
-            'timeout '.intval($timeout).'s', // <- timeout in seconds
+            'timeout ' . intval($timeout) . 's', // <- timeout in seconds
             escapeshellcmd($scanner_path),
             implode(' ', $escapedArgs),
             escapeshellarg($path),
         ]));
 
         // Execute and capture stderr
-        exec($command.' 2>&1', $output, $result);
+        exec($command . ' 2>&1', $output, $result);
 
         if ($result === 0) {
             return true; // clean
@@ -454,8 +459,8 @@ class FileManager extends Component
         }
 
         throw new RuntimeException(
-            "Virus scanner '{$scanner}' failed (exit code {$result}):\n".
-            implode("\n", (array) $output)
+            "Virus scanner '{$scanner}' failed (exit code {$result}):\n" .
+            implode("\n", (array) $output),
         );
     }
 

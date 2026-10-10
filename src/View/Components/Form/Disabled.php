@@ -57,8 +57,6 @@ class Disabled extends Component
 
     /**
      * Retrieve the icon value based on the attributes.
-     *
-     * @return string|null
      */
     private function getIconFromAttributes(): ?string
     {
@@ -81,8 +79,6 @@ class Disabled extends Component
 
     /**
      * Render the icon as an <i> tag or use it directly.
-     *
-     * @return void
      */
     private function renderIcon(): void
     {

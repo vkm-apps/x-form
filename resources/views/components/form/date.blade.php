@@ -6,7 +6,7 @@
             :for="$uuid"
             :label="$label"
             :model="$model"
-            :modifier="$attributes->has('live') || $attributes->has('blur')"
+            :modifier="$component->hasModifier($attributes)"
             :icon="$icon"
             :tooltip="$tooltip"
             :help="$help"
@@ -15,7 +15,8 @@
     @endif
 
     @php
-        $liveModifier = $attributes->has('live') ? '.live' : '';
+        $liveModifier = $component->hasModifier($attributes) ? '.live' : '';
+        $timeModifier = ($time || $attributes->has('time')) ? '.time' : '';
         $localeModifier = $locale !== 'en' ? '.' . $locale : '';
         $inputClass = trim(config('x-form.input') . ($errors->has($rule) ? ' ' . config('x-form.invalid', '') : ''));
     @endphp
@@ -26,7 +27,7 @@
         @if ($model)
             {{-- Livewire mode --}}
             <input
-                x-datepicker{{ $liveModifier }}{{ $localeModifier }}
+                x-datepicker{{ $timeModifier }}{{ $liveModifier }}{{ $localeModifier }}
                 data-model="{{ $model }}"
                 type="text"
                 id="{{ $uuid }}"
@@ -36,7 +37,7 @@
         @else
             {{-- Plain form mode: visible text input + hidden ISO input --}}
             <input
-                x-datepicker{{ $liveModifier }}{{ $localeModifier }}
+                x-datepicker{{ $timeModifier }}{{ $liveModifier }}{{ $localeModifier }}
                 data-name="{{ $name }}"
                 type="text"
                 id="{{ $uuid }}"
@@ -52,7 +53,7 @@
             @if ($model)
                 {{-- Livewire range mode: both inputs share data-model --}}
                 <input
-                    x-datepicker.range.start{{ $liveModifier }}{{ $localeModifier }}
+                    x-datepicker.range.start{{ $timeModifier }}{{ $liveModifier }}{{ $localeModifier }}
                     data-model="{{ $model }}"
                     data-range-group="{{ $uuid }}"
                     type="text"
@@ -60,7 +61,7 @@
                     class="{{ $inputClass }}"
                 />
                 <input
-                    x-datepicker.range.end{{ $liveModifier }}{{ $localeModifier }}
+                    x-datepicker.range.end{{ $timeModifier }}{{ $liveModifier }}{{ $localeModifier }}
                     data-model="{{ $model }}"
                     data-range-group="{{ $uuid }}"
                     type="text"
@@ -70,7 +71,7 @@
             @else
                 {{-- Plain form range mode: each has its own hidden input --}}
                 <input
-                    x-datepicker.range.start{{ $liveModifier }}{{ $localeModifier }}
+                    x-datepicker.range.start{{ $timeModifier }}{{ $liveModifier }}{{ $localeModifier }}
                     data-name="{{ $name }}_start"
                     data-range-group="{{ $uuid }}"
                     type="text"
@@ -80,7 +81,7 @@
                 <input type="hidden" name="{{ $name }}_start" />
 
                 <input
-                    x-datepicker.range.end{{ $liveModifier }}{{ $localeModifier }}
+                    x-datepicker.range.end{{ $timeModifier }}{{ $liveModifier }}{{ $localeModifier }}
                     data-name="{{ $name }}_end"
                     data-range-group="{{ $uuid }}"
                     type="text"

@@ -4,7 +4,7 @@
             :for="$uuid"
             :label="$label"
             :model="$model"
-            :modifier="$attributes->has('live') || $attributes->has('blur')"
+            :modifier="$component->hasModifier($attributes)"
             :icon="$icon"
             :tooltip="$tooltip"
             :help="$help"
@@ -22,17 +22,18 @@
                 <input
                     type="checkbox"
                     {{
-                        $attributes->class([
-                            config('x-form.checkbox.input'),
-                            config('x-form.invalid') => $errors->has($rule)
-                        ])
-                        ->merge([
-                            'id' => $uuid,
-                            'name' => $name,
-                            'wire:model' . $modifier => $model,
-                            'wire:key' => $uuid,
-                        ])
+                        $component->cleanAttributes($attributes)
+                            ->class([
+                                config('x-form.checkbox.input'),
+                                config('x-form.invalid') => $errors->has($rule)
+                            ])
+                            ->merge([
+                                'id' => $uuid,
+                                'name' => $name,
+                                'wire:key' => $uuid,
+                            ])
                     }}
+                    {!! $component->resolveChoiceWireModel($attributes) !!}
                 >
 
                 <label
@@ -98,17 +99,18 @@
                                 <input
                                     type="checkbox" value="{{ $id }}"
                                     {{
-                                        $attributes->class([
-                                            config('x-form.checkbox.input'),
-                                            config('x-form.invalid') => $errors->has($rule)
-                                        ])
-                                        ->merge([
-                                            'id' => str($name)->slug() . '-' . $id,
-                                            'name' => $name,
-                                            'wire:model' . $modifier => $model,
-                                            'wire:key' => str($name)->slug() . '-' . $id,
-                                        ])
+                                        $component->cleanAttributes($attributes)
+                                            ->class([
+                                                config('x-form.checkbox.input'),
+                                                config('x-form.invalid') => $errors->has($rule)
+                                            ])
+                                            ->merge([
+                                                'id' => str($name)->slug() . '-' . $id,
+                                                'name' => $name,
+                                                'wire:key' => str($name)->slug() . '-' . $id,
+                                            ])
                                     }}
+                                    {!! $component->resolveChoiceWireModel($attributes) !!}
                                 >
 
                                 <label

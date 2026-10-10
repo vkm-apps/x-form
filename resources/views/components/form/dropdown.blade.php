@@ -2,11 +2,15 @@
     id="{{ $uuid }}"
     wire:key="{{ $uuid }}"
 >
+    @php
+        $isLive = $live || $attributes->has('live') || $component->hasLiveModifier($attributes);
+    @endphp
+
     @if($label)
         <x-form.label
             :label="$label"
             :model="$model"
-            :modifier="$attributes->has('live') || $attributes->has('blur')"
+            :modifier="$isLive"
             :tooltip="$tooltip"
             :help="$help"
             :required="$required"
@@ -29,7 +33,7 @@
                 this.opened = false;
 
                 if (typeof $wire !== 'undefined') {
-                    $wire.set('{{ $model }}', id, {{ $live ? 'true' : 'false' }});
+                    $wire.set('{{ $model }}', id, {{ $isLive ? 'true' : 'false' }});
                 }
             }
          }"
@@ -54,13 +58,14 @@
             x-ref="dropdown"
             @click="opened = true"
             {{
-                $attributes->class([
-                    config('x-form.dropdown.input'),
-                    config('x-form.invalid') => $errors->has($rule)
-                ])->merge([
-                    'id' => 'btn_' . $uuid,
-                    'class' => 'items-center gap-2 px-3!'
-                ])
+                $component->cleanAttributes($attributes)
+                    ->class([
+                        config('x-form.dropdown.input'),
+                        config('x-form.invalid') => $errors->has($rule)
+                    ])->merge([
+                        'id' => 'btn_' . $uuid,
+                        'class' => 'items-center gap-2 px-3!'
+                    ])
             }}
             @if($searchable && !$inline) x-show="!opened" @endif
             @if(!$searchable) @click.outside="opened = false" @endif
@@ -88,7 +93,7 @@
                     stroke-linecap="round"
                     stroke-linejoin="round"
                     class="{{ config('x-form.icon_size') }}"
-                    @click.stop="title = '-', model = '', opened = false, search=''; if (typeof $wire !== 'undefined') { $wire.set('{{ $model }}', '', {{ $live ? 'true' : 'false' }}) }"
+                    @click.stop="title = '-', model = '', opened = false, search=''; if (typeof $wire !== 'undefined') { $wire.set('{{ $model }}', '', {{ $isLive ? 'true' : 'false' }}) }"
                 >
                     <path d="M18 6 6 18" />
                     <path d="m6 6 12 12" />

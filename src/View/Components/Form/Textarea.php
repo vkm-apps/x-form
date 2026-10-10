@@ -28,8 +28,6 @@ class Textarea extends FormElement
 
     /**
      * Render the textarea component.
-     *
-     * @return View|Closure|string
      */
     public function render(): View|Closure|string
     {

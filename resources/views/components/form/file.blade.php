@@ -71,7 +71,7 @@
                     x-on:change="handleFileChange"
                     type="file"
                     {{
-                        $attributes
+                        $component->cleanAttributes($attributes)
                             ->class([
                                 config('x-form.upload.button') => !$dropzone && !$button,
                                 'hidden' => $dropzone || $button
@@ -79,10 +79,11 @@
                             ->merge([
                                 'id' => $uuid,
                                 'name' => $name,
-                                'wire:model' . $modifier => $model,
                                 'wire:key' => $uuid,
                             ])
                     }}
+
+                    {!! $component->resolveWireModel($attributes) !!}
 
                     @if($tooltip && !$label)
                         x-tooltip="{{ $tooltip }}"
@@ -97,8 +98,6 @@
     @endif
 
     @error($rule)
-        <div class="{{ config('x-form.error') }}">{!! $message !!}</div>
+    <div class="{{ config('x-form.error') }}">{!! $message !!}</div>
     @enderror
 </div>
-
-{{ $append }}

@@ -3,7 +3,7 @@
         <x-form.label
             :label="$label"
             :model="$model"
-            :modifier="$attributes->has('live') || $attributes->has('blur')"
+            :modifier="$component->hasModifier($attributes)"
             :icon="$icon"
             :tooltip="$tooltip"
             :help="$help"
@@ -69,17 +69,18 @@
                                 <div class="{{ config('x-form.checkbox.div') }}">
                                     <input type="checkbox" value="{{ $item['id'] }}"
                                        {{
-                                           $attributes->class([
-                                               config('x-form.checkbox.input'),
-                                               config('x-form.invalid') => $errors->has($rule)
-                                           ])
-                                           ->merge([
-                                               'id' => str($name)->slug() . '-' . $item['id'],
-                                               'name' => $name,
-                                               'wire:model' . $modifier => $model,
-                                               'wire:key' => str($name)->slug() . '-' . $item['id'],
-                                           ])
+                                           $component->cleanAttributes($attributes)
+                                               ->class([
+                                                   config('x-form.checkbox.input'),
+                                                   config('x-form.invalid') => $errors->has($rule)
+                                               ])
+                                               ->merge([
+                                                   'id' => str($name)->slug() . '-' . $item['id'],
+                                                   'name' => $name,
+                                                   'wire:key' => str($name)->slug() . '-' . $item['id'],
+                                               ])
                                        }}
+                                       {!! $component->resolveChoiceWireModel($attributes) !!}
                                     >
 
                                     <label

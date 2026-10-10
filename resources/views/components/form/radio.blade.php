@@ -19,17 +19,18 @@
                     type="radio"
                     value="{{ $id }}"
                     {{
-                        $attributes->class([
-                            config('x-form.radio.input'),
-                            config('x-form.invalid') => $errors->has($rule)
-                        ])
-                        ->merge([
-                            'id' => str($name)->slug() . '-' . $id,
-                            'name' => $name,
-                            'wire:model' . $modifier => $model,
-                            'wire:key' => str($name)->slug() . '-' . $id,
-                        ])
+                        $component->cleanAttributes($attributes)
+                            ->class([
+                                config('x-form.radio.input'),
+                                config('x-form.invalid') => $errors->has($rule)
+                            ])
+                            ->merge([
+                                'id' => str($name)->slug() . '-' . $id,
+                                'name' => $name,
+                                'wire:key' => str($name)->slug() . '-' . $id,
+                            ])
                     }}
+                    {!! $component->resolveChoiceWireModel($attributes) !!}
                 />
 
                 <span class="{{ config('x-form.radio.label') }}">{{ $title }}</span>

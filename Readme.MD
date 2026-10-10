@@ -102,14 +102,30 @@ Enables nesting icons, buttons, text badges, or custom HTML inside the input lay
 ```
 
 ### 4. Livewire Model Modifiers
-Binds model updates utilizing Livewire modifiers out of the box:
+Binds model updates utilizing Livewire 4 modifiers out of the box:
 - `live`: Updates the model on every keypress (`wire:model.live`).
+- `live="1000"` or `live.1000`: Debounces live updates (`wire:model.live.debounce.1000ms`). Any numeric millisecond value is supported (e.g. `live.300`, `live="500"`).
 - `blur`: Updates the model when input focus is lost (`wire:model.live.blur`).
 - `change`: Updates the model when input selection changes (`wire:model.live.change`).
+- *Omitted* (default): Standard deferred model binding (`wire:model`), matching Livewire 4 defaults for maximum performance.
 
 ```blade
+{{-- Deferred by default (Livewire 4) --}}
+<x-form.input model="title" label="Title" />
+
+{{-- Live updates --}}
 <x-form.input model="search" label="Search" live />
+
+{{-- Debounced live updates (dot or attribute syntax) --}}
+<x-form.input model="search" label="Search" live.300 />
+<x-form.input model="search" label="Search" live="1000" />
+
+{{-- On blur --}}
+<x-form.input model="email" label="Email" blur />
 ```
+
+> [!NOTE]
+> For choice inputs (`<x-form.checkbox>`, `<x-form.radio>`, `<x-form.select>`), passing `live` automatically translates to `wire:model.live.change` to ensure network requests are dispatched on the `change` event.
 
 ---
 
@@ -526,13 +542,13 @@ An HTML WYSIWYG editor containing formatting tools, custom text and highlight co
 
 ### Component Properties
 
-| Attribute | Type | Default | Description |
-|---|---|---|---|
-| `model` | `string\|null` | `null` | Livewire model property to bind to. |
-| `label` | `string\|null` | `null` | Text label display. |
-| `content` | `string\|null` | `null` | Initial HTML content. |
-| `watchFor` | `string\|null` | `null` | Tracked variable (e.g. record ID) to force reactive HTML updates when records switch. |
-| `withFilemanager`| `bool` | `false` | Enable Livewire File Manager button for inserting media URLs. |
+| Attribute         | Type | Default | Description                                                                          |
+|-------------------|---|---|--------------------------------------------------------------------------------------|
+| `model`           | `string\|null` | `null` | Livewire model property to bind to.                                                  |
+| `label`           | `string\|null` | `null` | Text label display.                                                                  |
+| `content`         | `string\|null` | `null` | Initial HTML content.                                                                |
+| `watch-for`       | `string\|null` | `null` | Tracked variable (e.g. language) to force reactive HTML updates when records switch. |
+| `withFilemanager` | `bool` | `false` | Enable Livewire File Manager button for inserting media URLs.                        |
 
 > [!IMPORTANT]
 > **Singleton Table Editor Requirement**
@@ -542,9 +558,9 @@ An HTML WYSIWYG editor containing formatting tools, custom text and highlight co
 > ```
 
 ### Reactive Array Updates
-If you are updating dynamic models and arrays inside Livewire and need the text editor's HTML to stay reactive without breaking input focus, pass the identifier of the tracked array inside the `watchFor` property:
+If you are updating dynamic models and arrays inside Livewire and need the text editor's HTML to stay reactive without breaking input focus, pass the identifier of the tracked array inside the `watch-for` property. For example let's say we change a locale to view content.fr from content.en then for $locale we do:
 ```blade
-<x-form.editor model="item.content" :watchFor="$item['id']" label="Editable Item" />
+<x-form.editor model="item.content" watch-for="locale" label="Editable Item" />
 ```
 
 ---

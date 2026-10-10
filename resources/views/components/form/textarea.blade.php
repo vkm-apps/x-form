@@ -27,7 +27,7 @@
             :for="$uuid"
             :label="$label"
             :model="$model"
-            :modifier="$attributes->has('live') || $attributes->has('blur')"
+            :modifier="$component->hasModifier($attributes)"
             :icon="$icon"
             :tooltip="$tooltip"
             :help="$help"
@@ -37,22 +37,23 @@
 
     <textarea
         {{
-            $attributes->class([
-                config('x-form.textarea'),
-                config('x-form.invalid') => $errors->has($rule),
-            ])
-            ->merge([
-                'id' => $uuid,
-                'name' => $name,
-                'rows' => $rows,
-                'x-on:input' => 'characters()',
-            ])
+            $component->cleanAttributes($attributes)
+                ->class([
+                    config('x-form.textarea'),
+                    config('x-form.invalid') => $errors->has($rule),
+                ])
+                ->merge([
+                    'id' => $uuid,
+                    'name' => $name,
+                    'rows' => $rows,
+                    'x-on:input' => 'characters()',
+                ])
         }}
 
+        {!! $component->resolveWireModel($attributes) !!}
         @if($model)
-            wire:model{{ $modifier }}="{{ $model }}"
             wire:key="{{ $uuid }}"
-            @if($modifier)
+            @if($component->hasModifier($attributes))
                 wire:dirty.class="{{ config('x-form.border') }}"
             @endif
         @endif
@@ -77,6 +78,6 @@
     @endif
 
     @error($rule)
-        <div class="{{ config('x-form.error') }}">{!! $message !!}</div>
+    <div class="{{ config('x-form.error') }}">{!! $message !!}</div>
     @enderror
 </div>

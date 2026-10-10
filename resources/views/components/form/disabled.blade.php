@@ -42,4 +42,3 @@
     {{-- Append --}}
     {{ $append }}
 </div>
-

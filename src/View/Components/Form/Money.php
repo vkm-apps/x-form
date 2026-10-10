@@ -26,7 +26,7 @@ class Money extends FormElement
         public ?string $rule = null,
         public bool $invalid = false,
         public bool $border = true,
-        public string|bool|null $group = false,
+        public ?bool $group = false,
         public string|bool $validate = false,
         public ?string $locale = null,
         public ?string $currency = null,

@@ -1,4 +1,5 @@
 <?php
+
 namespace VkmApps\XForm\View\Components\Form;
 
 use Closure;

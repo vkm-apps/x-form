@@ -18,11 +18,11 @@ use VkmApps\XForm\View\Components\Form\FileUrl;
 use VkmApps\XForm\View\Components\Form\Icon;
 use VkmApps\XForm\View\Components\Form\Input;
 use VkmApps\XForm\View\Components\Form\Label;
+use VkmApps\XForm\View\Components\Form\Money;
 use VkmApps\XForm\View\Components\Form\Password;
 use VkmApps\XForm\View\Components\Form\Radio;
 use VkmApps\XForm\View\Components\Form\Select;
 use VkmApps\XForm\View\Components\Form\Textarea;
-use VkmApps\XForm\View\Components\Form\Money;
 
 class XFormServiceProvider extends ServiceProvider
 {
@@ -96,4 +96,3 @@ class XFormServiceProvider extends ServiceProvider
         return config_path('x-form.php');
     }
 }
-
