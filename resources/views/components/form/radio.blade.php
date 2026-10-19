@@ -22,7 +22,7 @@
                         $component->cleanAttributes($attributes)
                             ->class([
                                 config('x-form.radio.input'),
-                                config('x-form.invalid') => $errors->has($rule)
+                                config('x-form.radio.invalid') => $errors->has($rule)
                             ])
                             ->merge([
                                 'id' => str($name)->slug() . '-' . $id,

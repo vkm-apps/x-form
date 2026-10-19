@@ -33,6 +33,7 @@
                     $component->cleanAttributes($attributes)
                         ->class([
                             config('x-form.input'),
+                            config('x-form.password.input'),
                             config('x-form.invalid') => $errors->has($rule),
                         ])
                         ->merge([
@@ -63,7 +64,7 @@
             <button
                 type="button"
                 @click="show = !show"
-                class="absolute inset-y-0 right-0 px-3 flex items-center focus:outline-none text-black/30 hover:text-black/50 dark:text-white/30 dark:hover:text-white/50 hover:cursor-pointer"
+                class="{{ config('x-form.password.toggle') }}"
                 tabindex="-1"
             >
                 <template x-if="!show">

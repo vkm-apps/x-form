@@ -54,6 +54,7 @@ Here is a summary of the available Blade components and their key features:
 | [`<x-form.input>`](#input) | Standard text/number inputs | Prepend/append slots, live validation, group sizing, tooltips/popovers |
 | [`<x-form.textarea>`](#textarea) | Multiline text input | Auto-resizing heights, character countdown counter, limit restriction |
 | [`<x-form.password>`](#password) | Password entry | Interactive visibility toggle (eye/eye-off icon) |
+| [`<x-form.code>`](#code-and-two-factor-confirmation) | Verification & OTP codes | Auto-advance focus, paste distribution, configurable digits & groups |
 | [`<x-form.select>`](#select-and-dropdown) | Select dropdowns | Rich searchable dropdowns, inline search, native select fallback |
 | [`<x-form.checkbox>`](#checkboxes-and-radio-buttons) | Checkboxes | Single/grouped layouts, nested modules with tooltip and group toggles |
 | [`<x-form.radio>`](#checkboxes-and-radio-buttons) | Radio buttons | Consistent styling, horizontal/vertical layouts |
@@ -213,6 +214,42 @@ A secure password input that automatically renders a show/hide toggle button (ey
 | `help` | `string\|null` | `null` | Help popover content. |
 | `group` | `string\|null` | `null` | Sized wrapper. Supported values: `'sm'`, `'lg'`, `'xl'`, or `null`. |
 | `validate` | `string\|bool` | `false` | Real-time validation trigger (`'blur'`, `true`, or `false`). |
+
+---
+
+## Code and Two-Factor Confirmation
+
+A streamlined multi-box code input designed for two-factor authentication (2FA), OTP, SMS verification, and security confirmation codes.
+As the user types into each box, focus automatically advances to the next. Supports backspacing to previous boxes, arrow key navigation, full paste distribution (e.g. pasting `"340012"` or `"340-012"` fills all boxes), and mobile SMS auto-fill via `autocomplete="one-time-code"`.
+
+```blade
+{{-- Default 6 digits, split into 2 groups of 3 with a dot separator --}}
+<x-form.code model="two_factor_code" label="Code" />
+
+{{-- Custom 4 digits (e.g. 2 groups of 2) --}}
+<x-form.code model="pin" label="Security PIN" digits="4" />
+
+{{-- 8 digits without grouping / separator --}}
+<x-form.code model="recovery_code" label="Recovery Code" digits="8" :split="false" />
+```
+
+### Component Properties
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `digits` | `int\|string` | `6` | Number of digit input boxes (optional, defaults to 6). |
+| `split` | `int\|bool\|null` | `null` | Group size for segmented boxes. Defaults to half when even and `>= 4` (e.g. 3 for 6 digits). Set `0` or `false` to disable grouping. |
+| `separator` | `string\|null` | `'•'` | Separator character or HTML rendered between groups. Configured via `config('x-form.code.separator_char')`. |
+| `model` | `string\|null` | `null` | The Livewire model property to bind to. |
+| `name` | `string\|null` | `null` | Traditional form submission name for the hidden input. |
+| `value` | `string\|null` | `null` | Initial pre-filled code value. |
+| `label` | `string\|null` | `null` | Text label display. Clicking the label focuses the first box. |
+| `numeric` | `bool` | `true` | Restricts inputs to numbers `0-9` and shows numeric keypad on mobile devices (`inputmode="numeric"`). |
+| `autofocus` | `bool` | `false` | Automatically focuses the first box on page load. |
+| `required` | `bool` | `false` | Marks the field as required. |
+| `tooltip` | `string\|null` | `null` | Tooltip text. |
+| `help` | `string\|null` | `null` | Help popover content. |
+| `icon` | `string\|null` | `null` | Icon next to label. |
 
 ---
 

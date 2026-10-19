@@ -21,7 +21,7 @@
                 x-on:dragover.prevent="isDragging = true"
                 x-on:dragleave.prevent="isDragging = false"
                 x-on:drop.prevent="handleDrop"
-                :class="{ 'bg-white/20 dark:bg-black/20 border-black/10': isDragging }"
+                :class="{ '{{ config('x-form.upload.dropzone.dragging') }}': isDragging }"
                 class="{{ config('x-form.upload.dropzone.button') }}"
             >
                 <div class="flex flex-col items-center justify-center pt-5 pb-6">
@@ -50,7 +50,7 @@
                     <button
                         type="button"
                         {{ $attributes->merge([
-                                'class' => 'px-3 py-2 bg-zinc-200 dark:bg-zinc-900 rounded-md flex items-center gap-2 hover:cursor-pointer hover:opacity-80'
+                                'class' => config('x-form.upload.trigger')
                             ])
                         }}
                         x-on:click="$refs.file.click()"

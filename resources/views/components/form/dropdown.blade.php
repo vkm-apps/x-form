@@ -64,7 +64,7 @@
                         config('x-form.invalid') => $errors->has($rule)
                     ])->merge([
                         'id' => 'btn_' . $uuid,
-                        'class' => 'items-center gap-2 px-3!'
+                        'class' => config('x-form.dropdown.button', '')
                     ])
             }}
             @if($searchable && !$inline) x-show="!opened" @endif

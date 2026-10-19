@@ -72,7 +72,7 @@
                                            $component->cleanAttributes($attributes)
                                                ->class([
                                                    config('x-form.checkbox.input'),
-                                                   config('x-form.invalid') => $errors->has($rule)
+                                                   config('x-form.checkbox.invalid') => $errors->has($rule)
                                                ])
                                                ->merge([
                                                    'id' => str($name)->slug() . '-' . $item['id'],
