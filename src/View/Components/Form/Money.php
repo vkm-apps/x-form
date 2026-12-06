@@ -30,7 +30,7 @@ class Money extends FormElement
         public string|bool $validate = false,
         public ?string $locale = null,
         public ?string $currency = null,
-        public ?int $precision = 2,
+        public ?int $decimals = null,
     ) {
         parent::__construct();
 
@@ -46,14 +46,14 @@ class Money extends FormElement
         $this->decimalSeparator = $format['decimal_separator'];
         $this->thousandsSeparator = $format['thousands_separator'];
 
-        // If precision was not explicitly specified as a parameter, use the resolved currency default
-        $this->precision ??= $format['precision'];
+        // If decimals was not explicitly specified, use the resolved currency default
+        $this->decimals ??= $format['decimals'];
 
         // Fallback to format-based placeholder if not provided
         if ($this->placeholder === null) {
             $integerPart = $this->thousandsSeparator ? '1' . $this->thousandsSeparator . '000' : '1000';
-            if ($this->precision > 0) {
-                $this->placeholder = $integerPart . $this->decimalSeparator . str_repeat('0', $this->precision);
+            if ($this->decimals > 0) {
+                $this->placeholder = $integerPart . $this->decimalSeparator . str_repeat('0', $this->decimals);
             } else {
                 $this->placeholder = $integerPart;
             }

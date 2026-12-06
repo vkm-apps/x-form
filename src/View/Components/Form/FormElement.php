@@ -134,5 +134,25 @@ abstract class FormElement extends Component
         return $attributes->whereDoesntStartWith('live')->except(['change', 'blur']);
     }
 
+    /**
+     * Normalize the flag attribute into a sprite style name, or null when disabled.
+     */
+    protected function resolveFlagStyle(string|bool|null $flag): ?string
+    {
+        if ($flag === null || $flag === false || $flag === '' || $flag === 'false' || $flag === '0') {
+            return null;
+        }
+
+        if ($flag === true || $flag === 'true' || $flag === '1') {
+            return 'default';
+        }
+
+        $normalized = strtolower(trim($flag));
+
+        return in_array($normalized, ['default', 'rounded', 'circular'], true)
+            ? $normalized
+            : 'default';
+    }
+
     abstract public function render(): View|Closure|string;
 }

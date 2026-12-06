@@ -33,63 +33,122 @@
         <div
             wire:key="{{ $uuid }}_container"
             x-data="{
-        displayValue: '',
-        rawValue: null,
-        decimalSeparator: '{{ $decimalSeparator }}',
-        thousandsSeparator: '{{ $thousandsSeparator }}',
-        precision: {{ $precision }},
+                displayValue: '',
+                rawValue: null,
+                isFocused: false,
+                decimalSeparator: '{{ $decimalSeparator }}',
+                thousandsSeparator: '{{ $thousandsSeparator }}',
+                decimals: {{ $decimals }},
 
-        init() {
-            let raw = this.$wire.get('{{ $model }}');
-            this.rawValue = raw ? parseFloat(raw) : null;
-            this.syncDisplay(this.rawValue);
-        },
+                init() {
+                    @if($model)
+                        if (this.$wire) {
+                            this.setFromExternal(this.$wire.get('{{ $model }}'));
 
-        syncDisplay(num) {
-            if (num === null || num === undefined || isNaN(num)) {
-                this.displayValue = '';
-                return;
-            }
-            this.displayValue = this.formatNumber(num);
-        },
+                            this.$watch('$wire.{{ $model }}', (value) => {
+                                if (!this.isFocused) {
+                                    this.setFromExternal(value);
+                                }
+                            });
+                        }
+                    @endif
+                },
 
-        formatNumber(num) {
-            let parts = num.toFixed(this.precision).split('.');
-            let integerPart = parts[0];
-            let decimalPart = parts[1] || '';
-            if (this.thousandsSeparator) {
-                integerPart = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, this.thousandsSeparator);
-            }
-            return decimalPart ? integerPart + this.decimalSeparator + decimalPart : integerPart;
-        },
+                setFromExternal(value) {
+                    let parsed = (value !== null && value !== undefined && value !== '') ? parseFloat(value) : null;
+                    if (isNaN(parsed)) parsed = null;
+                    this.rawValue = parsed;
+                    this.syncDisplay(parsed);
+                },
 
-        parseFloatValue(val) {
-            if (val === null || val === undefined || val === '') return null;
-            let cleaned = String(val);
-            if (this.thousandsSeparator) {
-                let esc = this.thousandsSeparator.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
-                cleaned = cleaned.replace(new RegExp(esc, 'g'), '');
-            }
-            if (this.decimalSeparator && this.decimalSeparator !== '.') {
-                cleaned = cleaned.replace(this.decimalSeparator, '.');
-            }
-            let parsed = parseFloat(cleaned);
-            return isNaN(parsed) ? null : parsed;
-        },
+                syncDisplay(num) {
+                    if (num === null || num === undefined || isNaN(num)) {
+                        this.displayValue = '';
+                        return;
+                    }
+                    this.displayValue = this.formatNumber(num);
+                },
 
-        onInput(e) {
-            let parsed = this.parseFloatValue(e.target.value);
-            this.rawValue = parsed;
-            this.$wire.set('{{ $model }}', parsed, {{ $is_live ? 'true' : 'false' }});
-        },
+                formatNumber(num) {
+                    let parts = num.toFixed(this.decimals).split('.');
+                    let integerPart = parts[0];
+                    let decimalPart = parts[1] || '';
+                    if (this.thousandsSeparator) {
+                        integerPart = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, this.thousandsSeparator);
+                    }
+                    return decimalPart ? integerPart + this.decimalSeparator + decimalPart : integerPart;
+                },
 
-        onBlur() {
-            let parsed = this.parseFloatValue(this.displayValue);
-            this.rawValue = parsed;
-            this.displayValue = parsed !== null ? this.formatNumber(parsed) : '';
-            this.$wire.set('{{ $model }}', parsed, {{ $is_live ? 'true' : 'false' }});
-        }
-    }"
+                sanitizeEditingValue(val) {
+                    if (val === null || val === undefined) return '';
+                    // Convert any comma (e.g. numpad decimal on some locales) to dot, strip non-numeric chars
+                    let cleaned = String(val).replace(/,/g, '.').replace(/[^0-9.]/g, '');
+
+                    if (this.decimals === 0) {
+                        return cleaned.replace(/\./g, '');
+                    }
+
+                    const firstDot = cleaned.indexOf('.');
+                    if (firstDot !== -1) {
+                        const intPart = cleaned.slice(0, firstDot);
+                        const decPart = cleaned.slice(firstDot + 1).replace(/\./g, '').slice(0, this.decimals);
+                        cleaned = intPart + '.' + decPart;
+                    }
+
+                    return cleaned;
+                },
+
+                parseCanonicalValue(val) {
+                    const cleaned = this.sanitizeEditingValue(val);
+                    if (cleaned === '' || cleaned === '.') return null;
+                    let parsed = parseFloat(cleaned);
+                    return isNaN(parsed) ? null : parsed;
+                },
+
+                syncWire(parsed) {
+                    @if($model)
+                        if (this.$wire) {
+                            this.$wire.set('{{ $model }}', parsed, {{ $is_live ? 'true' : 'false' }});
+                        }
+                    @endif
+                },
+
+                onFocus() {
+                    this.isFocused = true;
+                    this.displayValue = (this.rawValue !== null && this.rawValue !== undefined && !isNaN(this.rawValue))
+                        ? String(this.rawValue)
+                        : '';
+                },
+
+                onInput(e) {
+                    const el = e.target;
+                    const oldVal = el.value;
+                    const start = el.selectionStart;
+                    const sanitized = this.sanitizeEditingValue(oldVal);
+
+                    if (sanitized !== oldVal) {
+                        const diff = oldVal.length - sanitized.length;
+                        el.value = sanitized;
+                        this.displayValue = sanitized;
+                        if (start !== null) {
+                            const newPos = Math.max(0, start - diff);
+                            el.setSelectionRange(newPos, newPos);
+                        }
+                    }
+
+                    let parsed = this.parseCanonicalValue(sanitized);
+                    this.rawValue = parsed;
+                    this.syncWire(parsed);
+                },
+
+                onBlur() {
+                    this.isFocused = false;
+                    let parsed = this.parseCanonicalValue(this.displayValue);
+                    this.rawValue = parsed;
+                    this.displayValue = parsed !== null ? this.formatNumber(parsed) : '';
+                    this.syncWire(parsed);
+                }
+            }"
             class="relative w-full flex items-center"
         >
             {{-- Hidden input for traditional form submissions --}}
@@ -118,12 +177,13 @@
                     ])
                     ->merge([
                         'type' => 'text',
+                        'inputmode' => 'decimal',
                         'wire:key' => $uuid . '_visible',
                         'placeholder' => $placeholder,
                     ])
                 }}
                 x-model="displayValue"
-                x-mask:dynamic="$money($input, decimalSeparator, thousandsSeparator, precision)"
+                @focus="onFocus"
                 @input="onInput"
                 @blur="onBlur(){{ $validate === 'blur' ? '; validate()' : '' }}"
                 style="

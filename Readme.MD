@@ -43,6 +43,53 @@ php artisan x-form:install
 > [!NOTE]
 > The install command automatically publishes the package configuration file to `config/x-form.php`. You can customize styles, Tailwind classes, default icons, and other behavioral settings.
 
+### 1. Tailwind CSS & Asset Imports (`resources/css/app.css`)
+
+Add the `@source` directives so Tailwind CSS 4 scans the package views and your published config, and import the CSS for the `vkm-js` plugins and flag sprites you use:
+
+```css
+/* Scan X-Form Blade views and published config */
+@source '../../vendor/vkm-apps/x-form/resources/views/components/form/*.blade.php';
+@source '../../config/x-form.php';
+
+/* Required vkm-js styles (include the ones your forms use) */
+@import '../../node_modules/@vkm-js/tooltip/src/tooltip.css';       /* tooltip="..." */
+@import '../../node_modules/@vkm-js/datepicker/src/datepicker.css'; /* <x-form.date> */
+@import '../../node_modules/@vkm-js/modal/src/modal.css';           /* <x-form.editor>, <x-form.file-url> */
+
+/* Optional: country & phone flag sprites (needed when using the `flags` prop) */
+@import '../../vendor/vkm-apps/x-form/resources/assets/flags/flags.css';
+/* Or import only the style you need: flags-default.css, flags-rounded.css, or flags-circular.css */
+```
+
+### 2. JavaScript & `vkm-js` Plugins (`resources/js/app.js`)
+
+Register the required `vkm-js` AlpineJS plugins on `alpine:init`:
+
+```js
+import tooltip from '@vkm-js/tooltip';
+import datepicker from '@vkm-js/datepicker';
+import editor from '@vkm-js/editor';
+import modal from '@vkm-js/modal';
+
+document.addEventListener('alpine:init', () => {
+    Alpine.plugin(tooltip);    // Required for `tooltip="..."` on all components
+    Alpine.plugin(datepicker); // Required for <x-form.date>
+    Alpine.plugin(editor);     // Required for <x-form.editor> & <x-form.editor-modal>
+    Alpine.plugin(modal);      // Required for <x-form.editor> & <x-form.file-url>
+});
+```
+
+| `vkm-js` Plugin | Required By |
+|---|---|
+| `tooltip` | `tooltip="..."` attribute on labels, inputs, checkboxes, selects, etc. |
+| `datepicker` | `<x-form.date>` (single & range date pickers) |
+| `editor` | `<x-form.editor>` and `<x-form.editor-modal>` |
+| `modal` | `<x-form.editor>` table modal and `<x-form.file-url>` file manager |
+
+> [!TIP]
+> Components like `<x-form.input>`, `<x-form.textarea>`, `<x-form.password>`, `<x-form.code>`, `<x-form.select>`, `<x-form.country>`, `<x-form.phone>`, `<x-form.money>`, `<x-form.checkbox>`, `<x-form.radio>`, and `<x-form.disabled>` work with standard AlpineJS 3 (bundled with Livewire) and only need `tooltip` if you use the `tooltip` prop.
+
 ---
 
 ## Available Components
@@ -55,12 +102,14 @@ Here is a summary of the available Blade components and their key features:
 | [`<x-form.textarea>`](#textarea) | Multiline text input | Auto-resizing heights, character countdown counter, limit restriction |
 | [`<x-form.password>`](#password) | Password entry | Interactive visibility toggle (eye/eye-off icon) |
 | [`<x-form.code>`](#code-and-two-factor-confirmation) | Verification & OTP codes | Auto-advance focus, paste distribution, configurable digits & groups |
-| [`<x-form.select>`](#select-and-dropdown) | Select dropdowns | Rich searchable dropdowns, inline search, native select fallback |
+| [`<x-form.select>`](#select-and-dropdown) | Select dropdowns | Rich searchable dropdowns, grouped & HTML options, native select fallback |
+| [`<x-form.country>`](#country-selector) | Country selector | Built-in country list, searchable by name/ISO, optional flag styles |
+| [`<x-form.phone>`](#phone-input) | International phone input | Searchable dial-code picker, optional flags, combined `+code number` binding |
 | [`<x-form.checkbox>`](#checkboxes-and-radio-buttons) | Checkboxes | Single/grouped layouts, nested modules with tooltip and group toggles |
 | [`<x-form.radio>`](#checkboxes-and-radio-buttons) | Radio buttons | Consistent styling, horizontal/vertical layouts |
 | [`<x-form.date>`](#date-picker) | Native date picker | Range date pickers, multi-locale, Livewire & plain HTML form bindings |
 | [`<x-form.disabled>`](#disabled-inputs) | Rich read-only displays | Inline actions (Copy, Link, Mail, Phone, Fax, Maps), currency formatting |
-| [`<x-form.money>`](#money-input) | Locale-aware currency inputs | Dynamic AlpineJS masking, automatic locale/currency formatting, raw float bindings, dynamic placeholders |
+| [`<x-form.money>`](#money-input) | Locale-aware currency inputs | Hybrid input (digits & `.` while editing, locale-formatted on blur), canonical numeric bindings, dynamic placeholders |
 | [`<x-form.editor>`](#rich-text-editor) | Rich text WYSIWYG editor | Formatting, colors, tables, YouTube embeds, custom image editor |
 | [`<x-form.editor-modal>`](#rich-text-editor) | Singleton table manager | Renders the shared table management modal |
 | [`<x-form.file>`](#file-upload) | File uploader | File previews, drag-and-drop dropzones, multiple file support |
@@ -250,12 +299,13 @@ As the user types into each box, focus automatically advances to the next. Suppo
 | `tooltip` | `string\|null` | `null` | Tooltip text. |
 | `help` | `string\|null` | `null` | Help popover content. |
 | `icon` | `string\|null` | `null` | Icon next to label. |
+| `validate` | `string\|bool` | `false` | Client-side validation trigger (`'blur'`, `true`, or `false`). |
 
 ---
 
 ## Select and Dropdown
 
-Renders an interactive dropdown with custom searching, styled scrollbars, and dynamic state bindings. Alternatively, it can fall back to a native browser select element.
+Renders an interactive dropdown with custom searching, grouped options, sanitized HTML labels, styled scrollbars, and dynamic state bindings. Alternatively, it can fall back to a native browser select element.
 
 ```blade
 <x-form.select :list="$this->countryList" model="country" label="Country of Origin" />
@@ -265,16 +315,21 @@ Renders an interactive dropdown with custom searching, styled scrollbars, and dy
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `list` | `array\|null` | `['yes'=>1,'no'=>0]`| Options mapping array (formatted as `Label => Value` or `Title => ID`). |
+| `list` | `array\|null` | `['yes'=>1,'no'=>0]` | Options mapping array (`Label => Value`). Preserves exact PHP order without `array_flip()`. |
 | `model` | `string\|null` | `null` | The Livewire model property to bind to. |
 | `name` | `string\|null` | `null` | Name attribute. |
+| `value` | `mixed` | `null` | Initial/selected value for plain HTML forms. |
 | `label` | `string\|null` | `null` | Text label display. |
-| `title` | `string` | `'-'` | Default display placeholder text (e.g. "Select an option"). |
+| `placeholder` | `string` | `'-'` | Default display placeholder text (e.g. `"Select an option"`). |
 | `icon` | `string\|null` | `null` | Prepend HTML or CSS class icon inside the select button. |
 | `searchable` | `bool` | `false` | Enable/disable text filter search within the list. |
 | `inline` | `bool` | `false` | Place the search input inline inside the popup instead of overlaying the select button. |
+| `group` | `bool` | `false` | Enable grouped options (`'Group Label' => ['Option' => 'value']`). |
+| `groupValue` | `bool` | `false` | Allow group headers themselves to be selectable (`'Group' => ['value' => ..., 'items' => [...]]`). |
+| `html` | `bool` | `false` | Allow sanitized HTML formatting inside option and group labels. |
+| `confirm` | `string\|null` | `null` | Optional confirmation prompt before changing selection. |
 | `dropdown` | `bool` | `true` | Renders a styled custom dropdown. Set to `false` to fallback to native `<select>`. |
-| `minWidth` | `string` | `'revert-layer'`| Set dropdown container minimum width (e.g. `'250px'`). |
+| `minWidth` | `string` | `'revert-layer'` | Set dropdown container minimum width (e.g. `'250px'`). |
 | `maxHeight` | `string` | `'400px'` | Set dropdown container maximum height (e.g. `'300px'`). |
 | `required` | `bool` | `false` | Marks the field as required. |
 | `tooltip` | `string\|null` | `null` | Tooltip text. |
@@ -282,18 +337,28 @@ Renders an interactive dropdown with custom searching, styled scrollbars, and dy
 | `live` | `bool` | `false` | Force live updates immediately upon item selection. |
 
 ### Options Array Format
-Ensure arrays use string keys to preserve ordering on the frontend:
+Use `Label => Value` pairs directly. The component normalizes the list internally so **exact PHP ordering is preserved even when values are numeric** — `array_flip()` is no longer needed:
 
 ```php
 #[Computed]
-public function countryList(): array
+public function statusList(): array
 {
     return [
-        'Greece' => 'gr',
-        'Italy' => 'it',
-        'Spain' => 'es',
+        'Pending' => 1,
+        'Active' => 2,
+        'Archived' => 0,
     ];
 }
+```
+
+### Grouped & HTML Options
+
+```blade
+{{-- Grouped options --}}
+<x-form.select :list="$groupedCategories" model="category_id" label="Category" group searchable />
+
+{{-- Selectable group headers + sanitized HTML labels --}}
+<x-form.select :list="$richCategories" model="category_id" label="Category" group-value html />
 ```
 
 ### Advanced Select Usage
@@ -301,22 +366,79 @@ public function countryList(): array
 ```blade
 {{-- Custom searchable dropdown with inline input --}}
 <x-form.select
-    :list="$this->countryList"
-    model="country"
-    label="Country"
+    :list="$this->statusList"
+    model="status"
+    label="Status"
     searchable
     inline
-    title="Choose a destination..."
+    placeholder="Choose a status..."
 />
 
 {{-- Native browser select fallback --}}
 <x-form.select
-    :list="$this->countryList"
-    model="country"
-    label="Country"
+    :list="$this->statusList"
+    model="status"
+    label="Status"
     :dropdown="false"
 />
 ```
+
+---
+
+## Country Selector
+
+A dedicated country dropdown built on top of `<x-form.select>`, preloaded with countries (ISO codes, names, and SVG/icon flags) and searchable by default.
+
+```blade
+<x-form.country model="country" label="Country" />
+```
+
+### Component Properties
+
+Inherits all `<x-form.select>` properties (with `searchable` defaulting to `true`), plus:
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `flags` | `string\|bool\|null` | `false` | Show country flags. Accepts `true` / `'default'`, `'rounded'`, `'circular'`, or `false`. |
+| `searchable` | `bool` | `true` | Filter countries by name or ISO code. |
+| `list` | `array\|null` | `null` | Optional custom country list override (defaults to all countries). |
+
+```blade
+{{-- With rounded flags and native live updates --}}
+<x-form.country model="billing_country" label="Billing Country" flags="rounded" live />
+
+{{-- With circular flags and inline search --}}
+<x-form.country model="shipping_country" label="Shipping Country" flags="circular" inline />
+```
+
+---
+
+## Phone Input
+
+An international phone number field combining a searchable country dial-code picker with a numeric phone input. Automatically binds and submits the full international number (e.g. `+30 6912345678`) and parses existing international values on initialization.
+
+```blade
+<x-form.phone model="phone" label="Phone Number" default-country="GR" flags />
+```
+
+### Component Properties
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `model` | `string\|null` | `null` | The Livewire model property to bind to. |
+| `label` | `string\|null` | `null` | Text label display. |
+| `defaultCountry` | `string\|null` | `config('x-form.phone.default_country', 'GR')` | Default ISO country code for the dial-code picker (e.g. `'GR'`, `'US'`, `'DE'`). |
+| `flags` | `string\|bool\|null` | `false` | Show country flags in the picker (`true`/`'default'`, `'rounded'`, `'circular'`, or `false`). |
+| `value` | `string\|null` | `null` | Initial phone value for plain HTML forms. |
+| `placeholder` | `string\|null` | `null` | Placeholder text for the phone number input. |
+| `icon` | `string\|null` | `null` | Icon classes next to the label. |
+| `required` | `bool` | `false` | Marks the field as required. |
+| `tooltip` | `string\|null` | `null` | Tooltip text. |
+| `help` | `string\|null` | `null` | Help popover content. |
+| `group` | `string\|bool\|null` | `false` | Sizing wrapper (`'sm'`, `'lg'`, `'xl'`, or `false`). |
+| `validate` | `string\|bool` | `false` | Client-side validation trigger (`'blur'`, `true`, or `false`). |
+| `border` | `bool` | `true` | Show input border. |
+| `invalid` | `bool` | `false` | Manually force validation error styling. |
 
 ---
 
@@ -516,7 +638,7 @@ Prepend locale-aware currency symbols dynamically resolved from the ISO code.
 
 ## Money Input
 
-A locale-aware, highly polished money input component built with AlpineJS masking (`x-mask:dynamic`). It formats user input dynamically with correct thousands and decimal separators based on locale and currency settings, while sending and maintaining a raw numeric float value to Livewire or traditional form submissions.
+A locale-aware money input component built with AlpineJS. While editing, it accepts only digits and `.` (automatically converting numpad `,` to `.`), and formats the displayed value on blur using the locale's thousands and decimal separators while always keeping a canonical numeric value for Livewire and traditional form submissions.
 
 ```blade
 <x-form.money model="price" label="Unit Price" />
@@ -524,7 +646,7 @@ A locale-aware, highly polished money input component built with AlpineJS maskin
 
 ### Key Features
 
-1. **Automatic Locale & Currency Resolution**: Using PHP's `NumberFormatter` class, the component automatically resolves the decimal separator, thousands separator, currency symbol, symbol position (prefix vs. suffix), and default precision.
+1. **Automatic Locale & Currency Resolution**: Using PHP's `NumberFormatter` class, the component automatically resolves the decimal separator, thousands separator, currency symbol, symbol position (prefix vs. suffix), and default decimal places.
 2. **Dynamic Placeholders**: If no explicit `placeholder` is provided, the component dynamically generates a formatted placeholder representing the currency format (e.g. `1,000.00` for `en-US` / `USD`, or `1.000,00` for `de-DE` / `EUR`).
 3. **Dual Bindings**: A visible, styled text input handles the masked presentation using AlpineJS, while a hidden input stores the raw, unformatted float value (`rawValue`) for clean database storing and Livewire updates.
 4. **Livewire & Plain HTML Form Support**: Integrates seamlessly with Livewire's binding modifiers (`live`, `blur`, `change`) and supports traditional form submissions using the `name` attribute.
@@ -539,7 +661,7 @@ A locale-aware, highly polished money input component built with AlpineJS maskin
 | `placeholder`| `string\|null` | `null` | Custom input placeholder. Defaults to a dynamically generated placeholder (e.g., `1,000.00`) based on resolved settings.        |
 | `currency` | `string\|null` | `null` | ISO 3-letter currency code (e.g. `'USD'`, `'EUR'`, `'GBP'`). Falls back to `config('x-form.currency')`.                         |
 | `locale` | `string\|null` | `null` | Locale tag (e.g. `'en_US'`, `'el_GR'`, `'de_DE'`, `'en'`) or language (`'en'`, `'de'`, etc.). Falls back to application locale. |
-| `precision` | `int` | `2` | Number of decimal places. Falls back to currency's default precision resolved via `NumberFormatter`.                            |
+| `decimals` | `int\|null` | `null` | Number of decimal places. Falls back to currency's default decimal places resolved via `NumberFormatter`.                            |
 | `icon` | `string\|null` | `null` | Icon classes next to the label.                                                                                                 |
 | `required` | `bool` | `false` | Marks the field as required (red asterisk).                                                                                     |
 | `tooltip` | `string\|null` | `null` | Tooltip info text.                                                                                                              |
@@ -561,10 +683,10 @@ Explicitly define a different currency and locale. The input automatically posit
 <x-form.money model="price" label="Price in Pounds" currency="GBP" locale="en-US" />
 ```
 
-**Custom Decimal Precision:**
-You can specify custom decimal precision (e.g., for commodities, exchange rates, or precision pricing).
+**Custom Decimal Places:**
+You can specify custom decimal places (e.g., for commodities, exchange rates, or precision pricing).
 ```blade
-<x-form.money model="rate" label="Exchange Rate" precision="4" />
+<x-form.money model="rate" label="Exchange Rate" decimals="4" />
 ```
 
 ---

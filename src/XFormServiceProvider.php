@@ -10,6 +10,7 @@ use VkmApps\XForm\Livewire\FileManager;
 use VkmApps\XForm\View\Components\Form\Checkbox;
 use VkmApps\XForm\View\Components\Form\CheckboxGroup;
 use VkmApps\XForm\View\Components\Form\Code;
+use VkmApps\XForm\View\Components\Form\Country;
 use VkmApps\XForm\View\Components\Form\Date;
 use VkmApps\XForm\View\Components\Form\Disabled;
 use VkmApps\XForm\View\Components\Form\Editor;
@@ -21,6 +22,7 @@ use VkmApps\XForm\View\Components\Form\Input;
 use VkmApps\XForm\View\Components\Form\Label;
 use VkmApps\XForm\View\Components\Form\Money;
 use VkmApps\XForm\View\Components\Form\Password;
+use VkmApps\XForm\View\Components\Form\Phone;
 use VkmApps\XForm\View\Components\Form\Radio;
 use VkmApps\XForm\View\Components\Form\Select;
 use VkmApps\XForm\View\Components\Form\Textarea;
@@ -79,12 +81,14 @@ class XFormServiceProvider extends ServiceProvider
         Blade::component('form.icon', Icon::class);
         Blade::component('form.radio', Radio::class);
         Blade::component('form.select', Select::class);
+        Blade::component('form.country', Country::class);
         Blade::component('form.file', File::class);
         Blade::component('form.file-url', FileUrl::class);
         Blade::component('form.textarea', Textarea::class);
         Blade::component('form.disabled', Disabled::class);
         Blade::component('form.money', Money::class);
         Blade::component('form.password', Password::class);
+        Blade::component('form.phone', Phone::class);
         Blade::component('form.code', Code::class);
     }
 

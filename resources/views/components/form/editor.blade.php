@@ -1,7 +1,7 @@
 @props(['icon_size' => 'size-5'])
 
 <div
-    wire:submit.prevent="save" class="p-4"
+    wire:submit.prevent="save"
     x-data="editor('{{ $uuid }}', '{{ $model }}', $wire, '{{ $watchFor }}')"
     @edit-image="image.openImageEditor($event)"
     @insert-image="image.insertImage($event)"

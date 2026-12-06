@@ -55,8 +55,8 @@ $base = [
         'hover' => 'enabled:hover:border-black/50 dark:enabled:hover:border-white/60',
         // Accent border + ring with an offset (ring offset is transparent => works on any background)
         'focus' => 'outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-transparent ' . $ui['accent']['border'] . ' ' . $ui['accent']['ring'],
-        // Native :disabled / disabled attribute state: dashed border, faded, not-allowed cursor.
-        'disabled' => 'disabled:cursor-not-allowed disabled:border-dashed disabled:opacity-50',
+        // Native :disabled / disabled attribute state: border, faded, not-allowed cursor.
+        'disabled' => 'disabled:cursor-not-allowed disabled:opacity-50',
         // Invalid state. Important modifiers (!) so it always wins over hover / focus / dark colours.
         'invalid' => 'border-red-600/80! hover:border-red-600! focus:border-red-600! focus:ring-red-600/30! dark:border-red-400/80! dark:hover:border-red-400! dark:focus:border-red-400! dark:focus:ring-red-400/30!',
         'min_height' => [
@@ -65,8 +65,8 @@ $base = [
         ],
     ],
     'states' => [
-        // Read-only display block (<x-form.disabled>): same dashed look as a disabled input, but readable (no opacity).
-        'disabled_bg' => 'bg-transparent ' . $ui['border_width'] . ' border-dashed border-black/30 dark:border-white/35',
+        // Read-only display block (<x-form.disabled>): same look as a disabled input, but readable (no opacity).
+        'disabled_bg' => 'bg-transparent ' . $ui['border_width'] . ' border-black/30 dark:border-white/35',
         'disabled_text' => $ui['text_size'] . ' text-black/70 dark:text-white/70',
     ],
     // Checkbox / radio visuals (unchanged design)
@@ -115,6 +115,25 @@ $code_input_classes = implode(' ', [
 
 return [
     'currency' => 'EUR',
+
+    'phone' => [
+        'default_country' => null,
+        'trigger' => implode(' ', [
+            'shrink-0 inline-flex items-center gap-1.5',
+            $ui['padding'],
+            $base['typography']['text_size'],
+            $base['typography']['text_color'],
+            $base['inputs']['bg'],
+            $base['inputs']['border'],
+            'border-r-0 rounded-l-lg',
+            $base['inputs']['hover'],
+            $base['inputs']['focus'],
+            $base['inputs']['disabled'],
+            $base['layout']['transition'],
+            $base['hover_pointer'],
+        ]),
+        'input' => 'rounded-l-none!',
+    ],
 
     'disk' => [
         'name' => env('XFORM_DISK_NAME', 'media'),
@@ -224,7 +243,7 @@ return [
             'button' => implode(' ', [
                 $base['layout']['flex_center'],
                 $base['layout']['rounded'],
-                'flex-col items-center justify-center w-full h-64 ' . $ui['border_width'] . ' border-dashed border-black/30 dark:border-white/35 hover:cursor-pointer bg-transparent hover:border-black/50 dark:hover:border-white/60 hover:bg-black/5 dark:hover:bg-white/5 transition',
+                'flex-col items-center justify-center w-full h-64 ' . $ui['border_width'] . ' border-black/30 dark:border-white/35 hover:cursor-pointer bg-transparent hover:border-black/50 dark:hover:border-white/60 hover:bg-black/5 dark:hover:bg-white/5 transition',
             ]),
             // classes added while a file is dragged over the zone
             'dragging' => 'bg-blue-500/10 border-blue-500/70!',

@@ -1,7 +1,16 @@
+@php
+    $isGrouped = $component->isGrouped();
+    $normalizedList = $component->normalizedList();
+    $hasInputGroup = !empty($prepend) || !empty($append);
+    $plainText = static fn (string $label): string => $html
+        ? trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($label), ENT_QUOTES | ENT_HTML5, 'UTF-8')))
+        : $label;
+@endphp
+
 <div wire:key="{{ $uuid }}">
-    @if ($group)
+    @if ($hasInputGroup)
         <div class="input-group">
-            @endif
+    @endif
 
             {{ $prepend }}
 
@@ -41,17 +50,51 @@
                 @endif
             >
                 {{-- Placeholder Option --}}
-                <option value="" disabled selected>{{ $attributes->get('placeholder') ?? 'Select an option' }}</option>
+                <option value="" disabled @selected(blank($value))>{{ $placeholder !== '-' ? $placeholder : 'Select an option' }}</option>
 
                 {{-- Loop through the options --}}
-                @foreach ($list as $title => $id)
-                    <option value="{{ $id }}" wire:key="{{ str($name)->slug() . '-' . $id }}">{{ $title }}</option>
-                @endforeach
+                @if ($isGrouped)
+                    @foreach ($normalizedList as $grp)
+                        @if ($grp['selectable'])
+                            <option
+                                value="{{ $grp['value'] }}"
+                                class="font-bold"
+                                wire:key="{{ str($name)->slug() . '-g-' . $grp['value'] }}"
+                                @selected((string) $value === $grp['value'])
+                            >{{ $plainText($grp['label']) }}</option>
+                            @foreach ($grp['items'] as $item)
+                                <option
+                                    value="{{ $item['value'] }}"
+                                    wire:key="{{ str($name)->slug() . '-' . $item['value'] }}"
+                                    @selected((string) $value === $item['value'])
+                                >&nbsp;&nbsp;{{ $plainText($item['label']) }}</option>
+                            @endforeach
+                        @else
+                            <optgroup label="{{ $plainText($grp['label']) }}">
+                                @foreach ($grp['items'] as $item)
+                                    <option
+                                        value="{{ $item['value'] }}"
+                                        wire:key="{{ str($name)->slug() . '-' . $item['value'] }}"
+                                        @selected((string) $value === $item['value'])
+                                    >{{ $plainText($item['label']) }}</option>
+                                @endforeach
+                            </optgroup>
+                        @endif
+                    @endforeach
+                @else
+                    @foreach ($normalizedList as $item)
+                        <option
+                            value="{{ $item['value'] }}"
+                            wire:key="{{ str($name)->slug() . '-' . $item['value'] }}"
+                            @selected((string) $value === $item['value'])
+                        >{{ $plainText($item['label']) }}</option>
+                    @endforeach
+                @endif
             </select>
 
             {{ $append }}
 
-            @if ($group)
+    @if ($hasInputGroup)
         </div>
     @endif
 

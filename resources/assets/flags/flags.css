@@ -1,0 +1,4 @@
+/* Combined import for all flag styles (207 flags each) */
+@import './flags-circular.css';
+@import './flags-rounded.css';
+@import './flags-default.css';

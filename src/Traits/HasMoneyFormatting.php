@@ -27,7 +27,7 @@ trait HasMoneyFormatting
             'position' => 'prefix',
             'decimal_separator' => '.',
             'thousands_separator' => ',',
-            'precision' => 2,
+            'decimals' => 2,
         ];
 
         if (!class_exists(NumberFormatter::class)) {
@@ -39,7 +39,7 @@ trait HasMoneyFormatting
 
             $decimalSeparator = $formatter->getSymbol(NumberFormatter::MONETARY_SEPARATOR_SYMBOL);
             $thousandsSeparator = $formatter->getSymbol(NumberFormatter::MONETARY_GROUPING_SEPARATOR_SYMBOL);
-            $precision = $formatter->getAttribute(NumberFormatter::FRACTION_DIGITS);
+            $decimals = $formatter->getAttribute(NumberFormatter::FRACTION_DIGITS);
 
             // Format a test value to check symbol position
             $formatted = $formatter->formatCurrency(1.00, $currency);
@@ -65,7 +65,7 @@ trait HasMoneyFormatting
                 'position' => $position,
                 'decimal_separator' => $decimalSeparator,
                 'thousands_separator' => $thousandsSeparator,
-                'precision' => $precision,
+                'decimals' => $decimals,
             ];
         } catch (\Throwable $e) {
             self::$moneyFormatCache[$cacheKey] = $defaults;
