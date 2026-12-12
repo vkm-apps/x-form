@@ -1,15 +1,13 @@
 <div wire:key="{{ $uuid }}">
     @if($label && !$isSingle)
-        <x-form.label
-            :for="$uuid"
-            :label="$label"
-            :model="$model"
-            :modifier="$component->hasModifier($attributes)"
-            :icon="$icon"
-            :tooltip="$tooltip"
-            :help="$help"
-            :required="$required"
-        />
+        @include('x-form::_label', [
+            'for' => $uuid,
+            'label' => $label,
+            'icon' => $icon,
+            'tooltip' => $tooltip,
+            'popover' => $popover,
+            'required' => $required,
+        ])
     @endif
 
     @error($rule)
@@ -48,28 +46,28 @@
                         {{ $label }}
 
                         @if($required)
-                            <span class="text-red-500">*</span>
+                            <span class="{{ config('x-form.required', 'xf-required') }}" aria-hidden="true">*</span>
                         @endif
 
-                        @if($tooltip && !$help)
+                        @if($tooltip && !$popover)
                             <span
-                                class="flex items-center ml-1"
+                                class="{{ config('x-form.info_trigger') }} ml-0.5"
                                 x-tooltip="{{ str($tooltip)->ucfirst() }}"
                                 role="tooltip"
                                 tabindex="0"
-                            >{!! config('x-form.icons.info') !!}</span>
+                            >
+                                <span class="xf-icon xf-icon-info size-3.5" aria-hidden="true"></span>
+                            </span>
                         @endif
 
-                        @if($help && !$tooltip)
-                            <div x-popover.top class="flex items-center ml-1">
-                                <button type="button" data-trigger>
-                                    {!! config('x-form.icons.info') !!}
-                                </button>
+                        @if($popover && !$tooltip)
+                            <button type="button" x-tooltip.popover class="{{ config('x-form.info_trigger') }} ml-0.5">
+                                <span class="xf-icon xf-icon-info size-3.5" aria-hidden="true"></span>
 
-                                <div class="popover p-2" data-popover role="dialog" aria-modal="true">
-                                    {!! $help !!}
-                                </div>
-                            </div>
+                                <template>
+                                    {!! $popover !!}
+                                </template>
+                            </button>
                         @endif
                     </span>
                 @endif

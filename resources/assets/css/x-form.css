@@ -1,0 +1,1007 @@
+/* X-Form Stylesheet: Theme Tokens, Component Classes, Flag Sprites, Icons & Loading Animations */
+
+@import '../flags/flags.css';
+@import '../icons/icons.css';
+
+/* --------------------------------------------------------------------------
+ * Theme Tokens (--xf-*)
+ * Override any variable in your app's CSS (e.g. :root { --xf-accent: ...; })
+ * or scope overrides to a wrapper selector (e.g. .compact-form { ... }).
+ * -------------------------------------------------------------------------- */
+:root {
+    /* Sizing & layout */
+    --xf-padding-x: 0.75rem;
+    --xf-padding-y: 0.5rem;
+    --xf-border-width: 1px;
+    --xf-radius: 0.5rem;
+    --xf-text-size: 0.875rem;
+    --xf-text-line-height: 1.25rem;
+    --xf-transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Colors (light mode) */
+    --xf-bg: transparent;
+    --xf-text-color: rgb(0 0 0 / 0.8);
+    --xf-text-secondary: rgb(0 0 0 / 0.7);
+    --xf-text-muted: rgb(0 0 0 / 0.55);
+    --xf-placeholder-color: rgb(0 0 0 / 0.45);
+    --xf-border-color: rgb(0 0 0 / 0.3);
+    --xf-border-hover: rgb(0 0 0 / 0.5);
+    --xf-border-subtle: rgb(0 0 0 / 0.15);
+    --xf-divider-color: rgb(0 0 0 / 0.1);
+    --xf-surface: rgb(255 255 255 / 0.95);
+    --xf-surface-subtle: rgb(0 0 0 / 0.02);
+    --xf-surface-hover: rgb(0 0 0 / 0.05);
+    --xf-surface-chip: rgb(0 0 0 / 0.08);
+    --xf-input-search-bg: #f4f4f5;
+
+    /* Accent & validation */
+    --xf-accent: #2563eb;
+    --xf-accent-ring: rgb(37 99 235 / 0.3);
+    --xf-accent-soft: rgb(59 130 246 / 0.12);
+    --xf-accent-soft-hover: rgb(59 130 246 / 0.22);
+    --xf-accent-text: #2563eb;
+    --xf-invalid: rgb(220 38 38 / 0.8);
+    --xf-invalid-hover: #dc2626;
+    --xf-invalid-ring: rgb(220 38 38 / 0.3);
+    --xf-invalid-soft: rgb(239 68 68 / 0.1);
+    --xf-required-color: #ef4444;
+    --xf-error-color: #dc2626;
+    --xf-dirty-border: rgb(245 158 11 / 0.7);
+
+    /* Counter-Flow Prism & loading ring */
+    --xf-loading-speed: 1.6s;
+    --xf-loading-primary: #6366f1;
+    --xf-loading-secondary: #a5b4fc;
+    --xf-loading-highlight: #ffffff;
+    --xf-loading-from: #6366f1;
+    --xf-loading-via: #a5b4fc;
+    --xf-loading-via2: #c7d2fe;
+    --xf-loading-to: #4f46e5;
+}
+
+@variant dark {
+    :root {
+        --xf-text-color: rgb(255 255 255 / 0.9);
+        --xf-text-secondary: rgb(255 255 255 / 0.7);
+        --xf-text-muted: rgb(255 255 255 / 0.55);
+        --xf-placeholder-color: rgb(255 255 255 / 0.45);
+        --xf-border-color: rgb(255 255 255 / 0.35);
+        --xf-border-hover: rgb(255 255 255 / 0.6);
+        --xf-border-subtle: rgb(255 255 255 / 0.2);
+        --xf-divider-color: rgb(255 255 255 / 0.1);
+        --xf-surface: rgb(24 24 27 / 0.95);
+        --xf-surface-subtle: rgb(255 255 255 / 0.04);
+        --xf-surface-hover: rgb(255 255 255 / 0.1);
+        --xf-surface-chip: rgb(255 255 255 / 0.12);
+        --xf-input-search-bg: rgb(39 39 42 / 0.9);
+
+        --xf-accent: #60a5fa;
+        --xf-accent-ring: rgb(96 165 250 / 0.3);
+        --xf-accent-soft: rgb(96 165 250 / 0.15);
+        --xf-accent-soft-hover: rgb(96 165 250 / 0.25);
+        --xf-accent-text: #60a5fa;
+        --xf-invalid: rgb(248 113 113 / 0.8);
+        --xf-invalid-hover: #f87171;
+        --xf-invalid-ring: rgb(248 113 113 / 0.3);
+        --xf-invalid-soft: rgb(248 113 113 / 0.15);
+        --xf-error-color: #f87171;
+    }
+}
+
+/* --------------------------------------------------------------------------
+ * Component Classes (.xf-*)
+ * Defined inside @layer components so Tailwind utility classes override cleanly.
+ * -------------------------------------------------------------------------- */
+@layer components {
+    /* Typography, Labels, Errors & Triggers */
+    .xf-label {
+        display: block;
+        width: 100%;
+        margin-bottom: 0.375rem;
+        font-size: var(--xf-text-size);
+        line-height: var(--xf-text-line-height);
+        font-weight: 600;
+        letter-spacing: 0.025em;
+        text-transform: capitalize;
+        color: var(--xf-text-color);
+    }
+
+    .xf-required {
+        color: var(--xf-required-color);
+    }
+
+    .xf-error {
+        margin-top: 0.25rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        color: var(--xf-error-color);
+    }
+
+    .xf-info-trigger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9999px;
+        padding: 0.125rem;
+        cursor: pointer;
+        background-color: var(--xf-accent-soft);
+        color: var(--xf-accent-text);
+        transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .xf-info-trigger:hover {
+        background-color: var(--xf-accent-soft-hover);
+        transform: scale(1.05);
+    }
+
+    .xf-info-trigger:focus {
+        outline: none;
+        box-shadow: 0 0 0 2px rgb(59 130 246 / 0.4);
+    }
+
+    /* Core Field Base (input, textarea, dropdown button, native select) */
+    .xf-input,
+    .xf-textarea,
+    .xf-dropdown-input {
+        width: 100%;
+        padding: var(--xf-padding-y) var(--xf-padding-x);
+        font-size: var(--xf-text-size);
+        line-height: var(--xf-text-line-height);
+        color: var(--xf-text-color);
+        background-color: var(--xf-bg);
+        border: var(--xf-border-width) solid var(--xf-border-color);
+        border-radius: var(--xf-radius);
+        transition: var(--xf-transition);
+    }
+
+    .xf-input {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .xf-textarea {
+        display: block;
+        min-height: 5rem;
+        resize: vertical;
+    }
+
+    .xf-dropdown-input {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+    }
+
+    .xf-input::placeholder,
+    .xf-textarea::placeholder {
+        color: var(--xf-placeholder-color);
+    }
+
+    .xf-input:enabled:hover,
+    .xf-textarea:enabled:hover,
+    .xf-dropdown-input:enabled:hover {
+        border-color: var(--xf-border-hover);
+    }
+
+    .xf-input:focus,
+    .xf-textarea:focus,
+    .xf-dropdown-input:focus {
+        outline: none;
+        border-color: var(--xf-accent);
+        box-shadow: 0 0 0 2px var(--xf-accent-ring);
+    }
+
+    .xf-input:disabled,
+    .xf-textarea:disabled,
+    .xf-dropdown-input:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+    }
+
+    /* Phone */
+    .xf-phone-trigger {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: var(--xf-padding-y) var(--xf-padding-x);
+        font-size: var(--xf-text-size);
+        line-height: var(--xf-text-line-height);
+        color: var(--xf-text-color);
+        background-color: var(--xf-bg);
+        border: var(--xf-border-width) solid var(--xf-border-color);
+        border-right-width: 0;
+        border-top-left-radius: var(--xf-radius);
+        border-bottom-left-radius: var(--xf-radius);
+        transition: var(--xf-transition);
+        cursor: pointer;
+    }
+
+    .xf-phone-trigger:enabled:hover {
+        border-color: var(--xf-border-hover);
+    }
+
+    .xf-phone-trigger:focus {
+        outline: none;
+        border-color: var(--xf-accent);
+        box-shadow: 0 0 0 2px var(--xf-accent-ring);
+    }
+
+    .xf-phone-trigger:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+    }
+
+    .xf-phone-input {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+    }
+
+    /* Password */
+    .xf-password-input {
+        padding-inline-end: 2.5rem;
+    }
+
+    .xf-password-toggle {
+        position: absolute;
+        inset-block: 0;
+        right: 0;
+        padding-inline: 0.75rem;
+        display: flex;
+        align-items: center;
+        color: var(--xf-placeholder-color);
+        cursor: pointer;
+        transition: color 150ms ease;
+    }
+
+    .xf-password-toggle:hover {
+        color: var(--xf-text-secondary);
+    }
+
+    .xf-password-toggle:focus {
+        outline: none;
+    }
+
+    /* Code / OTP */
+    .xf-code-wrap {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .xf-code-group {
+        display: inline-flex;
+    }
+
+    .xf-code-group > :not(:first-child) {
+        margin-left: -2px;
+    }
+
+    .xf-code-input {
+        width: 2.75rem;
+        padding: 0.5rem;
+        text-align: center;
+        font-size: var(--xf-text-size);
+        line-height: var(--xf-text-line-height);
+        font-weight: 500;
+        color: var(--xf-text-color);
+        background-color: var(--xf-bg);
+        border: var(--xf-border-width) solid var(--xf-border-color);
+        transition: var(--xf-transition);
+    }
+
+    .xf-code-input:enabled:hover {
+        position: relative;
+        z-index: 5;
+        border-color: var(--xf-border-hover);
+    }
+
+    .xf-code-input:focus {
+        position: relative;
+        z-index: 10;
+        outline: none;
+        border-color: var(--xf-accent);
+        box-shadow: 0 0 0 2px var(--xf-accent-ring);
+    }
+
+    .xf-code-input:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+    }
+
+    .xf-code-rounded-l {
+        border-top-left-radius: var(--xf-radius);
+        border-bottom-left-radius: var(--xf-radius);
+    }
+
+    .xf-code-rounded-r {
+        border-top-right-radius: var(--xf-radius);
+        border-bottom-right-radius: var(--xf-radius);
+    }
+
+    .xf-code-separator {
+        font-size: 1.25rem;
+        line-height: 1.75rem;
+        font-weight: 700;
+        user-select: none;
+        padding-inline: 0.25rem;
+        color: var(--xf-text-muted);
+    }
+
+    /* Dropdown Menu */
+    .xf-dropdown-menu {
+        position: absolute;
+        z-index: 50;
+        width: 100%;
+        min-width: 12rem;
+        padding: 0.25rem 0;
+        list-style: none;
+        text-align: left;
+        font-size: var(--xf-text-size);
+        line-height: var(--xf-text-line-height);
+        color: var(--xf-text-color);
+        background-color: var(--xf-surface);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--xf-border-subtle);
+        border-radius: var(--xf-radius);
+        box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    .xf-dropdown-button {
+        text-align: start;
+    }
+
+    .xf-dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        width: 100%;
+        padding: 0.5rem 0.75rem 0.5rem 1rem;
+        text-align: left;
+        text-transform: capitalize;
+        font-weight: 400;
+        white-space: nowrap;
+        border: none;
+        border-radius: 0;
+        font-size: var(--xf-text-size);
+        line-height: var(--xf-text-line-height);
+        color: var(--xf-text-color);
+        cursor: pointer;
+    }
+
+    .xf-dropdown-item:hover {
+        background-color: var(--xf-surface-hover);
+    }
+
+    .xf-dropdown-item.disabled {
+        background-color: var(--xf-surface-hover);
+        font-weight: 600;
+        cursor: default;
+    }
+
+    .xf-dropdown-search-border {
+        border-color: var(--xf-border-color);
+    }
+
+    .xf-dropdown-search-input {
+        width: 100%;
+        padding: 0.375rem 0.625rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        border-radius: 0.375rem;
+        border: 1px solid transparent;
+        background-color: var(--xf-input-search-bg);
+        color: var(--xf-text-color);
+        outline: none;
+        transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+    }
+
+    /* Choices: Radio & Checkbox */
+    .xf-choice-horizontal {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0.375rem;
+        padding-inline-end: 1rem;
+    }
+
+    .xf-choice-vertical {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-top: 0.25rem;
+    }
+
+    .xf-radio-label {
+        font-size: var(--xf-text-size);
+        line-height: var(--xf-text-line-height);
+        color: var(--xf-text-color);
+    }
+
+    .xf-radio-input {
+        position: relative;
+        width: 1rem;
+        height: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        border-radius: 9999px;
+        border: 1px solid var(--xf-border-subtle);
+        transition: var(--xf-transition);
+    }
+
+    .xf-radio-invalid {
+        outline: 2px solid rgb(239 68 68 / 0.7);
+        outline-offset: 2px;
+        border-radius: 9999px;
+    }
+
+    .xf-checkbox-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-block: 0.25rem;
+    }
+
+    .xf-checkbox-box {
+        position: relative;
+        width: 1.25rem;
+        height: 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        border-radius: 0.25rem;
+        border: 1px solid var(--xf-border-subtle);
+        transition: var(--xf-transition);
+    }
+
+    .xf-checkbox-box > svg {
+        opacity: 0;
+        transition: opacity 150ms ease;
+    }
+
+    .peer:checked ~ .xf-checkbox-box {
+        border-color: var(--xf-border-hover);
+        background-color: var(--xf-surface-subtle);
+    }
+
+    .peer:checked ~ .xf-checkbox-box > svg {
+        display: flex;
+        opacity: 1;
+    }
+
+    .peer.is-invalid ~ .xf-checkbox-box {
+        border-color: var(--xf-invalid);
+    }
+
+    .xf-checkbox-vertical {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .xf-checkbox-empty {
+        text-transform: capitalize;
+        color: var(--xf-text-muted);
+    }
+
+    .xf-checkbox-group-label {
+        position: relative;
+        margin-bottom: 0.25rem;
+        font-weight: 700;
+        cursor: pointer;
+        color: var(--xf-text-color);
+    }
+
+    .xf-checkbox-title {
+        font-size: 0.75rem;
+        line-height: 1rem;
+        color: var(--xf-text-color);
+    }
+
+    /* File Upload */
+    .xf-upload-input {
+        width: 100%;
+        margin-top: 0.375rem;
+        padding: var(--xf-padding-y) var(--xf-padding-x);
+        font-size: var(--xf-text-size);
+        line-height: var(--xf-text-line-height);
+        color: var(--xf-text-color);
+        background-color: var(--xf-bg);
+        border: var(--xf-border-width) solid var(--xf-border-color);
+        border-radius: var(--xf-radius);
+        transition: var(--xf-transition);
+    }
+
+    .xf-upload-input:enabled:hover {
+        border-color: var(--xf-border-hover);
+    }
+
+    .xf-upload-input:focus {
+        outline: none;
+        border-color: var(--xf-accent);
+        box-shadow: 0 0 0 2px var(--xf-accent-ring);
+    }
+
+    .xf-upload-input::file-selector-button {
+        cursor: pointer;
+        margin-right: 1rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 0.375rem;
+        border: 0;
+        font-size: 0.875rem;
+        font-weight: 600;
+        background-color: var(--xf-surface-chip);
+        color: var(--xf-text-secondary);
+        transition: background-color 150ms ease;
+    }
+
+    .xf-upload-input::file-selector-button:hover {
+        background-color: var(--xf-surface-hover);
+    }
+
+    .xf-upload-trigger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: var(--xf-padding-y) var(--xf-padding-x);
+        border-radius: var(--xf-radius);
+        font-size: var(--xf-text-size);
+        line-height: var(--xf-text-line-height);
+        font-weight: 500;
+        color: var(--xf-text-color);
+        background-color: var(--xf-bg);
+        border: var(--xf-border-width) solid var(--xf-border-color);
+        transition: var(--xf-transition);
+        cursor: pointer;
+    }
+
+    .xf-upload-trigger:enabled:hover,
+    .xf-upload-trigger:hover {
+        border-color: var(--xf-border-hover);
+        background-color: var(--xf-surface-hover);
+    }
+
+    .xf-upload-trigger:focus {
+        outline: none;
+        border-color: var(--xf-accent);
+        box-shadow: 0 0 0 2px var(--xf-accent-ring);
+    }
+
+    .xf-upload-dropzone {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        width: 100%;
+        min-height: 11rem;
+        padding: 1.5rem 1rem;
+        text-align: center;
+        border-radius: var(--xf-radius);
+        border: var(--xf-border-width) dashed var(--xf-border-color);
+        background-color: var(--xf-surface-subtle);
+        cursor: pointer;
+        transition: var(--xf-transition);
+    }
+
+    @media (min-width: 640px) {
+        .xf-upload-dropzone {
+            min-height: 13rem;
+        }
+    }
+
+    .xf-upload-dropzone:hover {
+        border-color: var(--xf-border-hover);
+        background-color: var(--xf-surface-hover);
+    }
+
+    .xf-upload-dropzone-dragging {
+        background-color: var(--xf-accent-soft);
+        border-color: var(--xf-accent);
+        box-shadow: 0 0 0 2px var(--xf-accent-ring);
+    }
+
+    .xf-upload-dropzone-title {
+        font-weight: 600;
+        color: var(--xf-text-color);
+        font-size: var(--xf-text-size);
+        line-height: var(--xf-text-line-height);
+    }
+
+    .xf-upload-dropzone-subtitle {
+        font-size: 0.75rem;
+        line-height: 1rem;
+        color: var(--xf-text-muted);
+    }
+
+    @media (min-width: 640px) {
+        .xf-upload-dropzone-subtitle {
+            font-size: 0.875rem;
+            line-height: 1.25rem;
+        }
+    }
+
+    .xf-upload-grid {
+        margin-top: 0.75rem;
+        display: grid;
+        gap: 0.75rem;
+    }
+
+    .xf-upload-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        padding: 0.75rem;
+        border-radius: var(--xf-radius);
+        border: 1px solid var(--xf-border-subtle);
+        background-color: var(--xf-surface-subtle);
+        transition: var(--xf-transition);
+    }
+
+    .xf-upload-card:hover {
+        border-color: var(--xf-border-color);
+    }
+
+    .xf-upload-thumb {
+        width: 2.75rem;
+        height: 2.75rem;
+        flex-shrink: 0;
+        border-radius: 0.375rem;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--xf-surface-hover);
+        border: 1px solid var(--xf-divider-color);
+    }
+
+    .xf-upload-progress-track {
+        width: 100%;
+        height: 0.375rem;
+        border-radius: 9999px;
+        overflow: hidden;
+        background-color: var(--xf-divider-color);
+    }
+
+    .xf-upload-progress-bar {
+        height: 100%;
+        border-radius: 9999px;
+        transition: all 200ms ease-out;
+    }
+
+    .xf-upload-remove {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.75rem;
+        height: 1.75rem;
+        border-radius: 0.375rem;
+        color: var(--xf-placeholder-color);
+        cursor: pointer;
+        transition: all 150ms ease;
+    }
+
+    .xf-upload-remove:hover {
+        color: var(--xf-invalid-hover);
+        background-color: var(--xf-invalid-soft);
+    }
+
+    /* Disabled Read-Only Block */
+    .xf-disabled {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        width: 100%;
+        min-height: 1.75rem;
+        padding: var(--xf-padding-y) var(--xf-padding-x);
+        text-align: start;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: var(--xf-text-size);
+        line-height: var(--xf-text-line-height);
+        color: var(--xf-text-secondary);
+        background-color: var(--xf-bg);
+        border: var(--xf-border-width) solid var(--xf-border-color);
+        border-radius: var(--xf-radius);
+    }
+
+    .xf-disabled-action {
+        width: 100%;
+        transition: var(--xf-transition);
+    }
+
+    .xf-disabled-action:hover {
+        opacity: 0.8;
+    }
+
+    .xf-disabled-divider {
+        margin-inline: 0.5rem;
+        height: 1.25rem;
+        width: 1px;
+        background-color: var(--xf-divider-color);
+    }
+
+    /* Rich-Text Editor */
+    .xf-editor-wrapper {
+        background-color: var(--xf-bg);
+        border: var(--xf-border-width) solid var(--xf-border-color);
+        border-radius: var(--xf-radius);
+        transition: var(--xf-transition);
+    }
+
+    .xf-editor-wrapper:hover {
+        border-color: var(--xf-border-hover);
+    }
+
+    .xf-editor-wrapper:focus-within {
+        outline: none;
+        border-color: var(--xf-accent);
+        box-shadow: 0 0 0 2px var(--xf-accent-ring);
+    }
+
+    .xf-editor-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.125rem;
+        padding: 0.375rem 0.625rem;
+        background-color: var(--xf-surface-subtle);
+        border-top-left-radius: 0.375rem;
+        border-top-right-radius: 0.375rem;
+        border-bottom: 1px solid var(--xf-divider-color);
+    }
+
+    .xf-editor-body {
+        padding: 1rem;
+        min-height: 15rem;
+        overflow: auto;
+        outline: none;
+        background-color: transparent;
+        border-bottom-left-radius: 0.375rem;
+        border-bottom-right-radius: 0.375rem;
+        font-size: var(--xf-text-size);
+        line-height: var(--xf-text-line-height);
+        color: var(--xf-text-color);
+    }
+
+    .xf-editor-body > img:hover {
+        cursor: grab;
+    }
+
+    .xf-editor-body > img:active {
+        cursor: grabbing;
+    }
+
+    /* Search */
+    .xf-search-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.125rem 0.5rem;
+        border-radius: 0.375rem;
+        font-size: 0.75rem;
+        line-height: 1rem;
+        font-weight: 500;
+        background-color: var(--xf-surface-chip);
+        color: var(--xf-text-color);
+        border: 1px solid var(--xf-divider-color);
+    }
+
+    .xf-search-chip-remove {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.25rem;
+        color: var(--xf-text-muted);
+        cursor: pointer;
+        transition: all 150ms ease;
+    }
+
+    .xf-search-chip-remove:hover {
+        background-color: var(--xf-surface-hover);
+        color: var(--xf-text-color);
+    }
+
+    .xf-search-hint {
+        padding: 0.5rem 1rem;
+        font-size: 0.75rem;
+        line-height: 1rem;
+        color: var(--xf-text-muted);
+        border-top: 1px solid var(--xf-divider-color);
+    }
+
+    .xf-search-empty {
+        padding: 0.75rem 1rem;
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        color: var(--xf-text-muted);
+        text-align: center;
+    }
+
+    .xf-search-load-more {
+        width: 100%;
+        padding: 0.5rem 1rem;
+        font-size: 0.75rem;
+        line-height: 1rem;
+        font-weight: 600;
+        text-align: center;
+        color: var(--xf-accent-text);
+        border-top: 1px solid var(--xf-divider-color);
+        cursor: pointer;
+        transition: background-color 150ms ease;
+    }
+
+    .xf-search-load-more:hover {
+        background-color: var(--xf-surface-hover);
+    }
+
+    /* Dirty & Invalid State Modifiers (declared last so they win over base border/hover/focus) */
+    .xf-border-dirty,
+    .xf-border-dirty:enabled:hover,
+    .xf-border-dirty:hover {
+        border-color: var(--xf-dirty-border);
+    }
+
+    .xf-invalid {
+        border-color: var(--xf-invalid);
+    }
+
+    .xf-invalid:enabled:hover,
+    .xf-invalid:hover {
+        border-color: var(--xf-invalid-hover);
+    }
+
+    .xf-invalid:focus,
+    .xf-invalid:focus-within {
+        border-color: var(--xf-invalid-hover);
+        box-shadow: 0 0 0 2px var(--xf-invalid-ring);
+    }
+}
+
+/* --------------------------------------------------------------------------
+ * Counter-Flow Prism & Magnetic Ring Loading Animations
+ * -------------------------------------------------------------------------- */
+@property --xf-beam-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+}
+
+@property --xf-beam-angle-2 {
+    syntax: '<angle>';
+    initial-value: 180deg;
+    inherits: false;
+}
+
+@keyframes xf-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes xf-beam-rotate {
+    to {
+        --xf-beam-angle: 360deg;
+    }
+}
+
+@keyframes xf-beam-rotate-reverse {
+    to {
+        --xf-beam-angle-2: -180deg;
+    }
+}
+
+.xf-loading-ring-wrap {
+    pointer-events: none;
+    position: absolute;
+    right: 0.625rem;
+    display: flex;
+    align-items: center;
+    z-index: 10;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 150ms ease, visibility 150ms ease;
+}
+
+.xf-loading-ring {
+    position: relative;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 9999px;
+    background: conic-gradient(
+        from 0deg,
+        transparent 0deg 45deg,
+        var(--xf-loading-from, var(--xf-loading-primary, #6366f1)) 115deg,
+        var(--xf-loading-via, var(--xf-loading-secondary, #a5b4fc)) 195deg,
+        var(--xf-loading-via2, var(--xf-loading-secondary, #c7d2fe)) 275deg,
+        var(--xf-loading-to, var(--xf-loading-primary, #4f46e5)) 360deg
+    );
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+    animation: xf-spin calc(var(--xf-loading-speed, 1.6s) * 0.55) cubic-bezier(0.4, 0.15, 0.6, 0.85) infinite;
+    animation-play-state: paused;
+    filter: drop-shadow(0 0 5px color-mix(in srgb, var(--xf-loading-primary, #6366f1) 45%, transparent));
+}
+
+[data-loading] .xf-loading-ring-wrap {
+    opacity: 1;
+    visibility: visible;
+}
+
+[data-loading] .xf-loading-ring {
+    animation-play-state: running;
+}
+
+/* Suppress focus ring & border highlight while loading so Counter-Flow Prism beams are clearly visible */
+[data-loading] :is(input, textarea, select, button):focus {
+    outline: none !important;
+    box-shadow: none !important;
+    --tw-ring-shadow: 0 0 #0000 !important;
+    --tw-ring-offset-shadow: 0 0 #0000 !important;
+    border-color: transparent !important;
+}
+
+/* Counter-Flow Prism (Bi-Directional Border Beams) — injected on [data-loading] by x-form.js */
+.xf-loading-beam,
+.xf-loading-beam-reverse {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 2px;
+    pointer-events: none;
+    z-index: 10;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 150ms ease, visibility 150ms ease;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+}
+
+.xf-loading-beam {
+    background: conic-gradient(
+        from var(--xf-beam-angle),
+        transparent 0deg 250deg,
+        color-mix(in srgb, var(--xf-loading-primary, #6366f1) 45%, transparent) 290deg,
+        var(--xf-loading-primary, #6366f1) 340deg,
+        transparent 360deg
+    );
+    animation: xf-beam-rotate var(--xf-loading-speed, 1.6s) linear infinite;
+    animation-play-state: paused;
+    filter: drop-shadow(0 0 5px color-mix(in srgb, var(--xf-loading-primary, #6366f1) 45%, transparent));
+}
+
+.xf-loading-beam-reverse {
+    background: conic-gradient(
+        from var(--xf-beam-angle-2),
+        transparent 0deg 260deg,
+        color-mix(in srgb, var(--xf-loading-secondary, #a5b4fc) 55%, transparent) 300deg,
+        var(--xf-loading-highlight, #ffffff) 340deg,
+        transparent 360deg
+    );
+    animation: xf-beam-rotate-reverse calc(var(--xf-loading-speed, 1.6s) * 1.15) linear infinite;
+    animation-play-state: paused;
+}
+
+[data-loading] .xf-loading-beam {
+    opacity: 1;
+    visibility: visible;
+    animation-play-state: running;
+}
+
+[data-loading] .xf-loading-beam-reverse {
+    opacity: 0.85;
+    visibility: visible;
+    animation-play-state: running;
+}

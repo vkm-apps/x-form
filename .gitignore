@@ -1,1 +1,17 @@
 scripts/
+DEVELOPMENT.md
+vendor/
+composer.lock
+node_modules/
+.phpunit.cache/
+.phpunit.result.cache
+phpunit.xml
+coverage/
+.env
+.env.*
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+*.bak

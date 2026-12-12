@@ -6,6 +6,7 @@
         image_selected: false,
         current_path: @entangle('current_path'),
         standalone: @js($standalone),
+        diskName: @js($disk_name),
         error: @entangle('error') ?? null,
         isSubfolder() {
             this.current_path = this.current_path.replace(/\\/g, '/');
@@ -23,30 +24,42 @@
             }
         }
     }"
-    wire:ignore
->
-    <button
-        type="button"
-        @click="
-            if (!standalone) image.init();
+    x-on:editor:open-file-manager.window="
+        if (!standalone && (!$event.detail.disk || $event.detail.disk === diskName)) {
+            $el._xFormOwnerEditor = $event.detail.editor;
             $wire.loadGallery();
             open = true;
-        "
-        class="flex items-center"
-    >
-        <div
+        }
+    "
+    wire:ignore
+    @if($uuid) class="flex items-stretch" @endif
+>
+    @if($standalone)
+        <button
+            type="button"
+            @click="
+                $wire.loadGallery();
+                open = true;
+            "
             @class([
-                'text-black dark:text-white hover:cursor-pointer',
-                'rounded-r-xl p-3 w-full h-full bg-black/10 dark:bg-white/10 text-black dark:text-white hover:opacity-80 hover:cursor-pointer' => $uuid,
-                'p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-sm' => !$uuid,
+                'flex items-center',
+                'h-full' => $uuid,
             ])
-            @unless($uuid)
-                x-tooltip="Open Media Manager"
-            @endunless
         >
-            {!! config('x-form.icons.folder') !!}
-        </div>
-    </button>
+            <div
+                @class([
+                    'text-black dark:text-white hover:cursor-pointer',
+                    'rounded-r-lg px-3 h-full flex items-center justify-center bg-black/10 dark:bg-white/10 border-2 border-l-0 border-black/30 dark:border-white/35 hover:bg-black/15 dark:hover:bg-white/15 transition-colors' => $uuid,
+                    'p-1.5 hover:bg-black/10 dark:hover:bg-white/10 rounded-md transition-colors' => !$uuid,
+                ])
+                @unless($uuid)
+                    x-tooltip="Open Media Manager"
+                @endunless
+            >
+                <span class="xf-icon xf-icon-folder size-4" aria-hidden="true"></span>
+            </div>
+        </button>
+    @endif
 
     {{-- FILE MANAGER MODAL --}}
     <div class="fixed inset-0 backdrop-blur-lg flex justify-center items-center z-100" x-show="open" @close-modal="open = false" x-cloak>
@@ -250,7 +263,7 @@
                                                                 role="button"
                                                                 class="w-full block px-4 py-2 text-black/80 dark:text-white/80 hover:bg-black/5 dark:hover:bg-white/10 hover:cursor-pointer"
                                                                 @click="
-                                                                    if (!standalone) image.insertFile(file.url);
+                                                                    if (!standalone) $root._xFormOwnerEditor?.image.insertFile(file.url);
                                                                     if (standalone) $dispatch('xform-set-url', {url: file.url, uuid: uuid});
                                                                     open = false
                                                                 "
@@ -335,7 +348,7 @@
                                                                 role="button"
                                                                 class="w-full block px-4 py-2 text-black/80 dark:text-white/80 hover:bg-black/5 dark:hover:bg-white/10 hover:cursor-pointer"
                                                                 @click="
-                                                                    $dispatch('edit-image', {url: file.url, path: file.path});
+                                                                    if (!standalone) $root._xFormOwnerEditor?.image.openImageEditor({ detail: { url: file.url, path: file.path } });
                                                                     if (standalone) $dispatch('xform-set-url', {url: file.url, uuid: uuid});
                                                                     open = false
                                                                 "

@@ -21,7 +21,7 @@ class Checkbox extends FormElement
         public ?string $modifier = null,
         public ?string $rule = null,
         public ?string $tooltip = null,
-        public ?string $help = null,
+        public ?string $popover = null,
         public ?string $tooltipKey = null,
         public ?string $toggle = null,
         public ?string $layout = null,

@@ -13,11 +13,12 @@ class Date extends FormElement
         public ?string $icon = null,
         public ?bool $required = false,
         public ?string $tooltip = null,
-        public ?string $help = null,
+        public ?string $popover = null,
         public ?string $rule = null,
         public bool $range = false,
         public string $locale = 'en',
         public bool $time = false,
+        public bool $month = false,
     ) {
         parent::__construct();
     }

@@ -4,16 +4,14 @@
 >
     {{-- Label --}}
     @if ($label)
-        <x-form.label
-            :for="$uuid . '_box_0'"
-            :label="$label"
-            :model="$model"
-            :modifier="$component->hasModifier($attributes)"
-            :icon="$icon"
-            :tooltip="$tooltip"
-            :help="$help"
-            :required="$required"
-        />
+        @include('x-form::_label', [
+            'for' => $uuid . '_box_0',
+            'label' => $label,
+            'icon' => $icon,
+            'tooltip' => $tooltip,
+            'popover' => $popover,
+            'required' => $required,
+        ])
     @endif
 
     {{-- Prepend --}}
@@ -224,7 +222,17 @@
         />
 
         {{-- Visible Digit Boxes --}}
-        <div class="{{ config('x-form.code.wrap', 'flex items-center gap-3') }}">
+        @php
+            $hasLoading = $is_live && $model;
+        @endphp
+        <div
+            class="{{ config('x-form.code.wrap', 'flex items-center gap-3') }}"
+            @if($hasLoading)
+                wire:loading.attr="data-loading"
+                wire:target="{{ $model }}"
+                data-loading-target="[data-xf-code-group]"
+            @endif
+        >
             @foreach ($groups as $groupIndex => $groupIndices)
                 @if ($groupIndex > 0 && $separator)
                     <span
@@ -233,7 +241,7 @@
                     >{!! $separator !!}</span>
                 @endif
 
-                <div class="{{ config('x-form.code.group', 'inline-flex -space-x-0.5') }}">
+                <div data-xf-code-group class="relative {{ config('x-form.code.group', 'inline-flex -space-x-0.5') }} rounded-lg">
                     @foreach ($groupIndices as $i)
                         <input
                             type="text"
@@ -263,6 +271,12 @@
                     @endforeach
                 </div>
             @endforeach
+
+            @if($hasLoading)
+                <span class="inline-flex items-center opacity-0 transition-opacity duration-300 delay-150 in-data-loading:opacity-100 in-data-loading:delay-0" aria-hidden="true">
+                    <span class="xf-loading-ring"></span>
+                </span>
+            @endif
         </div>
     </div>
 

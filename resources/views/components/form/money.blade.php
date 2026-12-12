@@ -1,21 +1,26 @@
 {{-- Label --}}
 @if ($label)
-    <x-form.label
-        :for="$uuid"
-        :label="$label"
-        :model="$model"
-        :modifier="$component->hasModifier($attributes)"
-        :icon="$icon"
-        :tooltip="$tooltip"
-        :help="$help"
-        :required="$required"
-    />
+    @include('x-form::_label', [
+        'for' => $uuid,
+        'label' => $label,
+        'icon' => $icon,
+        'tooltip' => $tooltip,
+        'popover' => $popover,
+        'required' => $required,
+    ])
 @endif
 
-@if ($group)
+@php
+    $hasPrepend = isset($prepend) && $prepend->isNotEmpty();
+    $hasAppend = isset($append) && $append->isNotEmpty();
+    $hasGroup = $group || $hasPrepend || $hasAppend;
+    $is_live = $component->hasModifier($attributes);
+@endphp
+
+@if ($hasGroup)
     <div
         @class([
-            'flex items-center',
+            'flex items-stretch',
             'text-sm' => $group == 'sm',
             'text-lg' => $group == 'lg',
             'text-xl' => $group == 'xl',
@@ -25,10 +30,6 @@
 
         {{-- Prepend --}}
         {{ $prepend ?? '' }}
-
-        @php
-            $is_live = $component->hasModifier($attributes);
-        @endphp
 
         <div
             wire:key="{{ $uuid }}_container"
@@ -149,7 +150,11 @@
                     this.syncWire(parsed);
                 }
             }"
-            class="relative w-full flex items-center"
+            class="relative w-full flex items-center rounded-lg"
+            @if($is_live && $model)
+                wire:loading.attr="data-loading"
+                wire:target="{{ $model }}"
+            @endif
         >
             {{-- Hidden input for traditional form submissions --}}
             <input
@@ -173,6 +178,9 @@
                     ->whereDoesntStartWith('wire:model')
                     ->class([
                         config('x-form.input'),
+                        'rounded-l-none!' => $hasPrepend,
+                        'rounded-r-none!' => $hasAppend,
+                        'in-data-loading:pr-9' => $is_live && $model,
                         config('x-form.invalid') => $errors->has($rule),
                     ])
                     ->merge([
@@ -205,7 +213,7 @@
 
             {{-- Symbol Suffix --}}
             @if($position === 'suffix')
-                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
+                <div class="pointer-events-none absolute inset-y-0 right-0 items-center pr-3 @if($is_live && $model) not-in-data-loading:flex hidden @else flex @endif">
                     <span class="text-sm text-black/50 dark:text-white/60 select-none">{!! $symbol !!}</span>
                 </div>
             @endif
@@ -214,7 +222,7 @@
         {{-- Append --}}
         {{ $append ?? '' }}
 
-        @if ($group)
+        @if ($hasGroup)
     </div>
 @endif
 

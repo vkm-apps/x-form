@@ -1,100 +1,3 @@
-@once
-    <script>
-        window.__xFormCountries = window.__xFormCountries || {{ Js::from(\VkmApps\XForm\Support\Countries::all()) }};
-
-        window.xFormCountry = window.xFormCountry || function (config) {
-            return {
-                opened: false,
-                search: '',
-                model: '',
-                title: config.defaultTitle || '-',
-                defaultTitle: config.defaultTitle || '-',
-                modelName: config.model || null,
-                isLive: Boolean(config.isLive),
-                searchable: Boolean(config.searchable),
-                initialValue: config.initialValue ?? '',
-                customItems: Array.isArray(config.customItems) && config.customItems.length ? config.customItems : null,
-
-                get items() {
-                    return this.customItems || (window.__xFormCountries || []);
-                },
-
-                get filteredItems() {
-                    const q = this.search.trim().toLowerCase();
-                    if (!q) {
-                        return this.items;
-                    }
-                    return this.items.filter((item) =>
-                        item.name.toLowerCase().includes(q) ||
-                        String(item.iso).toLowerCase().includes(q)
-                    );
-                },
-
-                init() {
-                    let current = this.initialValue;
-                    if (typeof this.$wire !== 'undefined' && this.modelName) {
-                        const wireVal = this.$wire.get(this.modelName);
-                        if (wireVal !== undefined && wireVal !== null) {
-                            current = wireVal;
-                        }
-                    }
-
-                    this.syncFromValue(current);
-
-                    if (this.searchable) {
-                        this.$watch('opened', (isOpen) => {
-                            if (isOpen) {
-                                this.$nextTick(() => this.$refs.searchInput?.focus());
-                            } else {
-                                this.search = '';
-                            }
-                        });
-                    }
-                },
-
-                syncFromValue(val) {
-                    const key = typeof val === 'boolean' ? String(Number(val)) : String(val ?? '');
-                    if (!key) {
-                        this.model = '';
-                        this.title = this.defaultTitle;
-                        return;
-                    }
-
-                    const upper = key.toUpperCase();
-                    const found = this.items.find((item) =>
-                        String(item.iso) === key || String(item.iso).toUpperCase() === upper
-                    );
-
-                    this.model = found ? String(found.iso) : key;
-                    this.title = found ? found.name : this.defaultTitle;
-                },
-
-                selectItem(item) {
-                    this.model = String(item.iso);
-                    this.title = item.name;
-                    this.opened = false;
-                    this.search = '';
-
-                    if (typeof this.$wire !== 'undefined' && this.modelName) {
-                        this.$wire.set(this.modelName, this.model, this.isLive);
-                    }
-                },
-
-                clearItem() {
-                    this.model = '';
-                    this.title = this.defaultTitle;
-                    this.opened = false;
-                    this.search = '';
-
-                    if (typeof this.$wire !== 'undefined' && this.modelName) {
-                        this.$wire.set(this.modelName, '', this.isLive);
-                    }
-                },
-            };
-        };
-    </script>
-@endonce
-
 @php
     $isLive = $live || $attributes->has('live') || $component->hasLiveModifier($attributes);
     $customItems = !empty($list)
@@ -107,14 +10,14 @@
     wire:key="{{ $uuid }}"
 >
     @if($label)
-        <x-form.label
-            :label="$label"
-            :model="$model"
-            :modifier="$isLive"
-            :tooltip="$tooltip"
-            :help="$help"
-            :required="$required"
-        />
+        @include('x-form::_label', [
+            'for' => null,
+            'label' => $label,
+            'icon' => null,
+            'tooltip' => $tooltip,
+            'popover' => $popover,
+            'required' => $required,
+        ])
     @endif
 
     <div
@@ -139,76 +42,89 @@
             :value="model"
         />
 
-        <button
-            type="button"
-            x-ref="dropdown"
-            @click="opened = !opened"
-            {{
-                $component->cleanAttributes($attributes)
-                    ->class([
-                        config('x-form.dropdown.input'),
-                        config('x-form.invalid') => $errors->has($rule),
-                    ])->merge([
-                        'id' => 'btn_' . $uuid,
-                        'class' => config('x-form.dropdown.button', ''),
-                    ])
-            }}
-            :aria-expanded="opened"
-            aria-haspopup="listbox"
-        >
-            @if($icon)
-                @if(str($icon)->contains(['<i', '<svg', '<img', '<span']))
-                    {!! $icon !!}
-                @else
-                    <i class="{{ $icon }} me-1"></i>
-                @endif
+        @php
+            $hasLoading = $isLive && $model;
+        @endphp
+
+        <div
+            class="relative w-full rounded-lg"
+            @if($hasLoading)
+                wire:loading.attr="data-loading"
+                wire:target="{{ $model }}"
             @endif
-
-            <span class="capitalize text-sm bg-transparent! border-none! truncate w-full flex items-center gap-2 pe-4">
-                @if($flagStyle)
-                    <template x-if="model && title !== defaultTitle">
-                        <span
-                            class="xf-flag xf-flag--{{ $flagStyle }}"
-                            :class="`xf-flag-${String(model).toLowerCase()}`"
-                            aria-hidden="true"
-                        ></span>
-                    </template>
+        >
+            <button
+                type="button"
+                x-ref="dropdown"
+                @click="opened = !opened"
+                {{
+                    $component->cleanAttributes($attributes)
+                        ->class([
+                            config('x-form.dropdown.input'),
+                            'in-data-loading:pr-9' => $hasLoading,
+                            config('x-form.invalid') => $errors->has($rule),
+                        ])->merge([
+                            'id' => 'btn_' . $uuid,
+                            'class' => config('x-form.dropdown.button', ''),
+                        ])
+                }}
+                :aria-expanded="opened"
+                aria-haspopup="listbox"
+            >
+                @if($icon)
+                    @if(str($icon)->contains(['<i', '<svg', '<img', '<span']))
+                        {!! $icon !!}
+                    @else
+                        <i class="{{ $icon }} me-1"></i>
+                    @endif
                 @endif
-                <span class="truncate" x-text="title"></span>
-            </span>
 
-            <template x-if="title != @js($placeholder)">
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    class="{{ config('x-form.icon_size') }}"
-                    @click.stop="clearItem()"
-                >
-                    <path d="M18 6 6 18" />
-                    <path d="m6 6 12 12" />
-                </svg>
-            </template>
+                <span class="capitalize text-sm bg-transparent! border-none! truncate w-full flex items-center gap-2 pe-4">
+                    @if($flagStyle)
+                        <template x-if="model && title !== defaultTitle">
+                            <i
+                                class="{{ $flagStyle }}"
+                                :class="`xf-flag-${String(model).toLowerCase()}`"
+                                aria-hidden="true"
+                            ></i>
+                        </template>
+                    @endif
+                    <span class="truncate" x-text="title"></span>
+                </span>
 
-            <template x-if="title == @js($placeholder)">
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    class="{{ config('x-form.icon_size') }}"
-                >
-                    <path d="m6 9 6 6 6-6" />
-                </svg>
-            </template>
-        </button>
+                <template x-if="title != @js($placeholder)">
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="{{ config('x-form.icon_size') }} @if($hasLoading) not-in-data-loading:block hidden @endif"
+                        @click.stop="clearItem()"
+                    >
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                    </svg>
+                </template>
+
+                <template x-if="title == @js($placeholder)">
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="{{ config('x-form.icon_size') }} @if($hasLoading) not-in-data-loading:block hidden @endif"
+                    >
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </template>
+            </button>
+        </div>
 
         <template x-if="opened">
             <div
@@ -225,7 +141,7 @@
                             x-model="search"
                             @keyup.escape.stop="opened = false"
                             placeholder="{{ __('Search country or ISO...') }}"
-                            class="w-full px-2.5 py-1.5 text-sm rounded-md bg-transparent border {{ config('x-form.dropdown.search.border') }} outline-none"
+                            class="{{ config('x-form.dropdown.search.input') }}"
                         />
                     </div>
                 @endif
@@ -249,11 +165,11 @@
                             :aria-selected="model == country.iso"
                         >
                             @if($flagStyle)
-                                <span
-                                    class="xf-flag xf-flag--{{ $flagStyle }}"
+                                <i
+                                    class="{{ $flagStyle }}"
                                     :class="`xf-flag-${String(country.iso).toLowerCase()}`"
                                     aria-hidden="true"
-                                ></span>
+                                ></i>
                             @endif
                             <span x-text="country.name" class="truncate"></span>
                         </button>

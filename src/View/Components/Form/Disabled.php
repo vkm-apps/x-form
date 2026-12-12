@@ -60,15 +60,23 @@ class Disabled extends Component
      */
     private function getIconFromAttributes(): ?string
     {
-        return match (true) {
-            $this->copy => config('x-form.icons.copy'),
-            $this->link => config('x-form.icons.link'),
-            $this->mail => config('x-form.icons.mail'),
-            $this->phone => config('x-form.icons.phone'),
-            $this->fax => config('x-form.icons.fax'),
-            $this->map => config('x-form.icons.map'),
+        $name = match (true) {
+            $this->copy => 'copy',
+            $this->link => 'link-chain',
+            $this->mail => 'email',
+            $this->phone => 'phone',
+            $this->fax => 'fax',
+            $this->map => 'map',
             default => null,
         };
+
+        if ($name === null) {
+            return null;
+        }
+
+        $size = e(config('x-form.icon_size', 'size-4'));
+
+        return "<span class=\"xf-icon xf-icon-{$name} {$size}\" aria-hidden=\"true\"></span>";
     }
 
     private function getCurrencyIcon(): ?string

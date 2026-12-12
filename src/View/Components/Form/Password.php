@@ -17,7 +17,7 @@ class Password extends FormElement
         public ?string $modifier = null,
         public ?string $rule = null,
         public ?string $tooltip = null,
-        public ?string $help = null,
+        public ?string $popover = null,
         public ?string $group = null,
         public ?bool $required = false,
         public string|bool $validate = false,

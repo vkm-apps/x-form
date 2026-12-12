@@ -23,45 +23,58 @@
 >
     {{-- Label above textarea (non-floating) --}}
     @if ($label)
-        <x-form.label
-            :for="$uuid"
-            :label="$label"
-            :model="$model"
-            :modifier="$component->hasModifier($attributes)"
-            :icon="$icon"
-            :tooltip="$tooltip"
-            :help="$help"
-            :required="$required"
-        />
+        @include('x-form::_label', [
+            'for' => $uuid,
+            'label' => $label,
+            'icon' => $icon,
+            'tooltip' => $tooltip,
+            'popover' => $popover,
+            'required' => $required,
+        ])
     @endif
 
-    <textarea
-        {{
-            $component->cleanAttributes($attributes)
-                ->class([
-                    config('x-form.textarea'),
-                    config('x-form.invalid') => $errors->has($rule),
-                ])
-                ->merge([
-                    'id' => $uuid,
-                    'name' => $name,
-                    'rows' => $rows,
-                    'x-on:input' => 'characters()',
-                ])
-        }}
+    @php
+        $hasModifier = $component->hasModifier($attributes);
+        $hasLoading = $hasModifier && $model;
+    @endphp
 
-        {!! $component->resolveWireModel($attributes) !!}
-        @if($model)
-            wire:key="{{ $uuid }}"
-            @if($component->hasModifier($attributes))
-                wire:dirty.class="{{ config('x-form.border') }}"
+    <div
+        class="relative w-full rounded-lg"
+        @if($hasLoading)
+            wire:loading.attr="data-loading"
+            wire:target="{{ $model }}"
+            data-loading-pos="top"
+        @endif
+    >
+        <textarea
+            {{
+                $component->cleanAttributes($attributes)
+                    ->class([
+                        config('x-form.textarea'),
+                        'in-data-loading:pr-9' => $hasLoading,
+                        config('x-form.invalid') => $errors->has($rule),
+                    ])
+                    ->merge([
+                        'id' => $uuid,
+                        'name' => $name,
+                        'rows' => $rows,
+                        'x-on:input' => 'characters()',
+                    ])
+            }}
+
+            {!! $component->resolveWireModel($attributes) !!}
+            @if($model)
+                wire:key="{{ $uuid }}"
+                @if($hasModifier)
+                    wire:dirty.class="{{ config('x-form.border-dirty') }}"
+                @endif
             @endif
-        @endif
 
-        @if ($tooltip && !$label)
-            x-tooltip="{{ $tooltip }}"
-        @endif
-    ></textarea>
+            @if ($tooltip && !$label)
+                x-tooltip="{{ $tooltip }}"
+            @endif
+        ></textarea>
+    </div>
 
     @if ($showCount)
         {{-- Character counter --}}

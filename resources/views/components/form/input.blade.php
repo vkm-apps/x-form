@@ -1,21 +1,26 @@
 {{-- Label --}}
 @if ($label)
-    <x-form.label
-        :for="$uuid"
-        :label="$label"
-        :model="$model"
-        :modifier="$component->hasModifier($attributes)"
-        :icon="$icon"
-        :tooltip="$tooltip"
-        :help="$help"
-        :required="$required"
-    />
+    @include('x-form::_label', [
+        'for' => $uuid,
+        'label' => $label,
+        'icon' => $icon,
+        'tooltip' => $tooltip,
+        'popover' => $popover,
+        'required' => $required,
+    ])
 @endif
 
-@if ($group)
+@php
+    $hasPrepend = isset($prepend) && $prepend->isNotEmpty();
+    $hasAppend = isset($append) && $append->isNotEmpty();
+    $hasGroup = $group || $hasPrepend || $hasAppend;
+    $hasLoading = $component->hasModifier($attributes) && $model;
+@endphp
+
+@if ($hasGroup)
     <div
         @class([
-            'flex items-center',
+            'flex items-stretch',
             'text-sm' => $group == 'sm',
             'text-lg' => $group == 'lg',
             'text-xl' => $group == 'xl',
@@ -26,44 +31,59 @@
         {{-- Prepend --}}
         {{ $prepend }}
 
-        <input
-            {{
-                $component->cleanAttributes($attributes)
-                    ->class([
-                        config('x-form.input'),
-                        config('x-form.invalid') => $errors->has($rule),
-                    ])
-                    ->merge([
-                        'id' => $uuid,
-                        'type' => $type,
-                        'name' => $name,
-                        'wire:key' => $uuid,
-                    ])
-            }}
-
-            {{-- Accessibility attributes --}}
-            @if($errors->has($rule))
-                aria-invalid="true"
-            aria-describedby="error-{{ $uuid }}"
+        <div
+            @class([
+                'relative w-full rounded-lg',
+                'rounded-l-none!' => $hasPrepend,
+                'rounded-r-none!' => $hasAppend,
+            ])
+            @if($hasLoading)
+                wire:loading.attr="data-loading"
+                wire:target="{{ $model }}"
             @endif
+        >
+            <input
+                {{
+                    $component->cleanAttributes($attributes)
+                        ->class([
+                            config('x-form.input'),
+                            'rounded-l-none!' => $hasPrepend,
+                            'rounded-r-none!' => $hasAppend,
+                            'in-data-loading:pr-9' => $hasLoading,
+                            config('x-form.invalid') => $errors->has($rule),
+                        ])
+                        ->merge([
+                            'id' => $uuid,
+                            'type' => $type,
+                            'name' => $name,
+                            'wire:key' => $uuid,
+                        ])
+                }}
 
-            {{-- Wire model binding --}}
-            {!! $component->resolveWireModel($attributes) !!}
+                {{-- Accessibility attributes --}}
+                @if($errors->has($rule))
+                    aria-invalid="true"
+                aria-describedby="error-{{ $uuid }}"
+                @endif
 
-            {{-- Validate condition --}}
-            @if ($validate)
-                @if ($validate === 'blur')
-                    @blur="validate"
-            @else
-                @keyup="validate"
-            @endif
-            @endif
-        />
+                {{-- Wire model binding --}}
+                {!! $component->resolveWireModel($attributes) !!}
+
+                {{-- Validate condition --}}
+                @if ($validate)
+                    @if ($validate === 'blur')
+                        @blur="validate"
+                @else
+                    @keyup="validate"
+                @endif
+                @endif
+            />
+        </div>
 
         {{-- Append --}}
         {{ $append }}
 
-        @if ($group)
+        @if ($hasGroup)
     </div>
 @endif
 

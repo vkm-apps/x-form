@@ -18,7 +18,7 @@ class Radio extends FormElement
      * @param  string|null  $modifier
      * @param  string|null  $rule
      * @param  string|null  $tooltip
-     * @param  string|null  $help
+     * @param  string|null  $popover
      * @param  bool|null  $required
      * @param  bool|null  $horizontal
      */
@@ -31,7 +31,7 @@ class Radio extends FormElement
         public ?string $modifier = null,
         public ?string $rule = null,
         public ?string $tooltip = null,
-        public ?string $help = null,
+        public ?string $popover = null,
         public ?bool $required = false,
         public ?bool $horizontal = false,
     ) {

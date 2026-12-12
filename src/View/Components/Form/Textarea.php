@@ -15,7 +15,7 @@ class Textarea extends FormElement
         public ?string $model = null,
         public ?string $rule = null,
         public ?string $tooltip = null,
-        public ?string $help = null,
+        public ?string $popover = null,
         public int $limit = 0,
         public bool $showCount = true,
         public bool $required = false,

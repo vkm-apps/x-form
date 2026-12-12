@@ -1,14 +1,13 @@
 <div wire:key="{{ $uuid }}">
     @if($label)
-        <x-form.label
-            :label="$label"
-            :model="$model"
-            :modifier="$component->hasModifier($attributes)"
-            :icon="$icon"
-            :tooltip="$tooltip"
-            :help="$help"
-            :required="$required"
-        />
+        @include('x-form::_label', [
+            'for' => null,
+            'label' => $label,
+            'icon' => $icon,
+            'tooltip' => $tooltip,
+            'popover' => $popover,
+            'required' => $required,
+        ])
     @endif
 
     @error($rule)

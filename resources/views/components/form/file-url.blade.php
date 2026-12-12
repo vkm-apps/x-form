@@ -4,7 +4,7 @@
     :placeholder="$placeholder ?? null"
     :required="$required ?? false"
     :tooltip="$tooltip ?? null"
-    :help="$help ?? null"
+    :popover="$popover ?? null"
     :rule="$rule ?? null"
     :invalid="$invalid ?? false"
     :border="$border?? false"

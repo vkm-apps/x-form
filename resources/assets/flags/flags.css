@@ -1,4 +1,273 @@
-/* Combined import for all flag styles (207 flags each) */
-@import './flags-circular.css';
-@import './flags-rounded.css';
-@import './flags-default.css';
+/* Generated from VkmApps\XForm\Support\Countries (250 flags, single 4:3 sprite) */
+:where(.xf-flag) {
+  display: inline-block;
+  width: 1.25rem;
+  aspect-ratio: 4 / 3;
+  flex-shrink: 0;
+  vertical-align: middle;
+  background-image: url('./flags.webp');
+  background-repeat: no-repeat;
+  background-size: 1600% 1600%;
+  background-position: calc(var(--c, 0) * 100% / 15) calc(var(--r, 0) * 100% / 15);
+}
+
+.xf-flag--square {
+  aspect-ratio: 1 / 1;
+  background-size: 2133.3333% 1600%;
+  background-position: calc((var(--c, 0) * 8 + 1) * 100% / 122) calc(var(--r, 0) * 100% / 15);
+}
+
+.xf-flag--empty {
+  background-image: none;
+}
+
+.xf-flag-af { --c: 0; --r: 0; }
+.xf-flag-ax { --c: 1; --r: 0; }
+.xf-flag-al { --c: 2; --r: 0; }
+.xf-flag-dz { --c: 3; --r: 0; }
+.xf-flag-as { --c: 4; --r: 0; }
+.xf-flag-ad { --c: 5; --r: 0; }
+.xf-flag-ao { --c: 6; --r: 0; }
+.xf-flag-ai { --c: 7; --r: 0; }
+.xf-flag-aq { --c: 8; --r: 0; }
+.xf-flag-ag { --c: 9; --r: 0; }
+.xf-flag-ar { --c: 10; --r: 0; }
+.xf-flag-am { --c: 11; --r: 0; }
+.xf-flag-aw { --c: 12; --r: 0; }
+.xf-flag-au { --c: 13; --r: 0; }
+.xf-flag-at { --c: 14; --r: 0; }
+.xf-flag-az { --c: 15; --r: 0; }
+.xf-flag-bs { --c: 0; --r: 1; }
+.xf-flag-bh { --c: 1; --r: 1; }
+.xf-flag-bd { --c: 2; --r: 1; }
+.xf-flag-bb { --c: 3; --r: 1; }
+.xf-flag-by { --c: 4; --r: 1; }
+.xf-flag-be { --c: 5; --r: 1; }
+.xf-flag-bz { --c: 6; --r: 1; }
+.xf-flag-bj { --c: 7; --r: 1; }
+.xf-flag-bm { --c: 8; --r: 1; }
+.xf-flag-bt { --c: 9; --r: 1; }
+.xf-flag-bo { --c: 10; --r: 1; }
+.xf-flag-ba { --c: 11; --r: 1; }
+.xf-flag-bw { --c: 12; --r: 1; }
+.xf-flag-bv { --c: 13; --r: 1; }
+.xf-flag-br { --c: 14; --r: 1; }
+.xf-flag-io { --c: 15; --r: 1; }
+.xf-flag-vg { --c: 0; --r: 2; }
+.xf-flag-bn { --c: 1; --r: 2; }
+.xf-flag-bg { --c: 2; --r: 2; }
+.xf-flag-bf { --c: 3; --r: 2; }
+.xf-flag-bi { --c: 4; --r: 2; }
+.xf-flag-kh { --c: 5; --r: 2; }
+.xf-flag-cm { --c: 6; --r: 2; }
+.xf-flag-ca { --c: 7; --r: 2; }
+.xf-flag-cv { --c: 8; --r: 2; }
+.xf-flag-bq { --c: 9; --r: 2; }
+.xf-flag-ky { --c: 10; --r: 2; }
+.xf-flag-cf { --c: 11; --r: 2; }
+.xf-flag-td { --c: 12; --r: 2; }
+.xf-flag-cl { --c: 13; --r: 2; }
+.xf-flag-cn { --c: 14; --r: 2; }
+.xf-flag-cx { --c: 15; --r: 2; }
+.xf-flag-cc { --c: 0; --r: 3; }
+.xf-flag-co { --c: 1; --r: 3; }
+.xf-flag-km { --c: 2; --r: 3; }
+.xf-flag-cg { --c: 3; --r: 3; }
+.xf-flag-cd { --c: 4; --r: 3; }
+.xf-flag-ck { --c: 5; --r: 3; }
+.xf-flag-cr { --c: 6; --r: 3; }
+.xf-flag-ci { --c: 7; --r: 3; }
+.xf-flag-hr { --c: 8; --r: 3; }
+.xf-flag-cu { --c: 9; --r: 3; }
+.xf-flag-cw { --c: 10; --r: 3; }
+.xf-flag-cy { --c: 11; --r: 3; }
+.xf-flag-cz { --c: 12; --r: 3; }
+.xf-flag-dk { --c: 13; --r: 3; }
+.xf-flag-dj { --c: 14; --r: 3; }
+.xf-flag-dm { --c: 15; --r: 3; }
+.xf-flag-do { --c: 0; --r: 4; }
+.xf-flag-ec { --c: 1; --r: 4; }
+.xf-flag-eg { --c: 2; --r: 4; }
+.xf-flag-sv { --c: 3; --r: 4; }
+.xf-flag-gq { --c: 4; --r: 4; }
+.xf-flag-er { --c: 5; --r: 4; }
+.xf-flag-ee { --c: 6; --r: 4; }
+.xf-flag-sz { --c: 7; --r: 4; }
+.xf-flag-et { --c: 8; --r: 4; }
+.xf-flag-fk { --c: 9; --r: 4; }
+.xf-flag-fo { --c: 10; --r: 4; }
+.xf-flag-fj { --c: 11; --r: 4; }
+.xf-flag-fi { --c: 12; --r: 4; }
+.xf-flag-fr { --c: 13; --r: 4; }
+.xf-flag-gf { --c: 14; --r: 4; }
+.xf-flag-pf { --c: 15; --r: 4; }
+.xf-flag-tf { --c: 0; --r: 5; }
+.xf-flag-ga { --c: 1; --r: 5; }
+.xf-flag-gm { --c: 2; --r: 5; }
+.xf-flag-ge { --c: 3; --r: 5; }
+.xf-flag-de { --c: 4; --r: 5; }
+.xf-flag-gh { --c: 5; --r: 5; }
+.xf-flag-gi { --c: 6; --r: 5; }
+.xf-flag-gr { --c: 7; --r: 5; }
+.xf-flag-gl { --c: 8; --r: 5; }
+.xf-flag-gd { --c: 9; --r: 5; }
+.xf-flag-gp { --c: 10; --r: 5; }
+.xf-flag-gu { --c: 11; --r: 5; }
+.xf-flag-gt { --c: 12; --r: 5; }
+.xf-flag-gg { --c: 13; --r: 5; }
+.xf-flag-gn { --c: 14; --r: 5; }
+.xf-flag-gw { --c: 15; --r: 5; }
+.xf-flag-gy { --c: 0; --r: 6; }
+.xf-flag-ht { --c: 1; --r: 6; }
+.xf-flag-hm { --c: 2; --r: 6; }
+.xf-flag-hn { --c: 3; --r: 6; }
+.xf-flag-hk { --c: 4; --r: 6; }
+.xf-flag-hu { --c: 5; --r: 6; }
+.xf-flag-is { --c: 6; --r: 6; }
+.xf-flag-in { --c: 7; --r: 6; }
+.xf-flag-id { --c: 8; --r: 6; }
+.xf-flag-ir { --c: 9; --r: 6; }
+.xf-flag-iq { --c: 10; --r: 6; }
+.xf-flag-ie { --c: 11; --r: 6; }
+.xf-flag-im { --c: 12; --r: 6; }
+.xf-flag-il { --c: 13; --r: 6; }
+.xf-flag-it { --c: 14; --r: 6; }
+.xf-flag-jm { --c: 15; --r: 6; }
+.xf-flag-jp { --c: 0; --r: 7; }
+.xf-flag-je { --c: 1; --r: 7; }
+.xf-flag-jo { --c: 2; --r: 7; }
+.xf-flag-kz { --c: 3; --r: 7; }
+.xf-flag-ke { --c: 4; --r: 7; }
+.xf-flag-ki { --c: 5; --r: 7; }
+.xf-flag-xk { --c: 6; --r: 7; }
+.xf-flag-kw { --c: 7; --r: 7; }
+.xf-flag-kg { --c: 8; --r: 7; }
+.xf-flag-la { --c: 9; --r: 7; }
+.xf-flag-lv { --c: 10; --r: 7; }
+.xf-flag-lb { --c: 11; --r: 7; }
+.xf-flag-ls { --c: 12; --r: 7; }
+.xf-flag-lr { --c: 13; --r: 7; }
+.xf-flag-ly { --c: 14; --r: 7; }
+.xf-flag-li { --c: 15; --r: 7; }
+.xf-flag-lt { --c: 0; --r: 8; }
+.xf-flag-lu { --c: 1; --r: 8; }
+.xf-flag-mo { --c: 2; --r: 8; }
+.xf-flag-mg { --c: 3; --r: 8; }
+.xf-flag-mw { --c: 4; --r: 8; }
+.xf-flag-my { --c: 5; --r: 8; }
+.xf-flag-mv { --c: 6; --r: 8; }
+.xf-flag-ml { --c: 7; --r: 8; }
+.xf-flag-mt { --c: 8; --r: 8; }
+.xf-flag-mh { --c: 9; --r: 8; }
+.xf-flag-mq { --c: 10; --r: 8; }
+.xf-flag-mr { --c: 11; --r: 8; }
+.xf-flag-mu { --c: 12; --r: 8; }
+.xf-flag-yt { --c: 13; --r: 8; }
+.xf-flag-mx { --c: 14; --r: 8; }
+.xf-flag-fm { --c: 15; --r: 8; }
+.xf-flag-md { --c: 0; --r: 9; }
+.xf-flag-mc { --c: 1; --r: 9; }
+.xf-flag-mn { --c: 2; --r: 9; }
+.xf-flag-me { --c: 3; --r: 9; }
+.xf-flag-ms { --c: 4; --r: 9; }
+.xf-flag-ma { --c: 5; --r: 9; }
+.xf-flag-mz { --c: 6; --r: 9; }
+.xf-flag-mm { --c: 7; --r: 9; }
+.xf-flag-na { --c: 8; --r: 9; }
+.xf-flag-nr { --c: 9; --r: 9; }
+.xf-flag-np { --c: 10; --r: 9; }
+.xf-flag-nl { --c: 11; --r: 9; }
+.xf-flag-nc { --c: 12; --r: 9; }
+.xf-flag-nz { --c: 13; --r: 9; }
+.xf-flag-ni { --c: 14; --r: 9; }
+.xf-flag-ne { --c: 15; --r: 9; }
+.xf-flag-ng { --c: 0; --r: 10; }
+.xf-flag-nu { --c: 1; --r: 10; }
+.xf-flag-nf { --c: 2; --r: 10; }
+.xf-flag-kp { --c: 3; --r: 10; }
+.xf-flag-mk { --c: 4; --r: 10; }
+.xf-flag-mp { --c: 5; --r: 10; }
+.xf-flag-no { --c: 6; --r: 10; }
+.xf-flag-om { --c: 7; --r: 10; }
+.xf-flag-pk { --c: 8; --r: 10; }
+.xf-flag-pw { --c: 9; --r: 10; }
+.xf-flag-ps { --c: 10; --r: 10; }
+.xf-flag-pa { --c: 11; --r: 10; }
+.xf-flag-pg { --c: 12; --r: 10; }
+.xf-flag-py { --c: 13; --r: 10; }
+.xf-flag-pe { --c: 14; --r: 10; }
+.xf-flag-ph { --c: 15; --r: 10; }
+.xf-flag-pn { --c: 0; --r: 11; }
+.xf-flag-pl { --c: 1; --r: 11; }
+.xf-flag-pt { --c: 2; --r: 11; }
+.xf-flag-pr { --c: 3; --r: 11; }
+.xf-flag-qa { --c: 4; --r: 11; }
+.xf-flag-re { --c: 5; --r: 11; }
+.xf-flag-ro { --c: 6; --r: 11; }
+.xf-flag-ru { --c: 7; --r: 11; }
+.xf-flag-rw { --c: 8; --r: 11; }
+.xf-flag-bl { --c: 9; --r: 11; }
+.xf-flag-sh { --c: 10; --r: 11; }
+.xf-flag-kn { --c: 11; --r: 11; }
+.xf-flag-lc { --c: 12; --r: 11; }
+.xf-flag-mf { --c: 13; --r: 11; }
+.xf-flag-pm { --c: 14; --r: 11; }
+.xf-flag-vc { --c: 15; --r: 11; }
+.xf-flag-ws { --c: 0; --r: 12; }
+.xf-flag-sm { --c: 1; --r: 12; }
+.xf-flag-st { --c: 2; --r: 12; }
+.xf-flag-sa { --c: 3; --r: 12; }
+.xf-flag-sn { --c: 4; --r: 12; }
+.xf-flag-rs { --c: 5; --r: 12; }
+.xf-flag-sc { --c: 6; --r: 12; }
+.xf-flag-sl { --c: 7; --r: 12; }
+.xf-flag-sg { --c: 8; --r: 12; }
+.xf-flag-sx { --c: 9; --r: 12; }
+.xf-flag-sk { --c: 10; --r: 12; }
+.xf-flag-si { --c: 11; --r: 12; }
+.xf-flag-sb { --c: 12; --r: 12; }
+.xf-flag-so { --c: 13; --r: 12; }
+.xf-flag-za { --c: 14; --r: 12; }
+.xf-flag-gs { --c: 15; --r: 12; }
+.xf-flag-kr { --c: 0; --r: 13; }
+.xf-flag-ss { --c: 1; --r: 13; }
+.xf-flag-es { --c: 2; --r: 13; }
+.xf-flag-lk { --c: 3; --r: 13; }
+.xf-flag-sd { --c: 4; --r: 13; }
+.xf-flag-sr { --c: 5; --r: 13; }
+.xf-flag-sj { --c: 6; --r: 13; }
+.xf-flag-se { --c: 7; --r: 13; }
+.xf-flag-ch { --c: 8; --r: 13; }
+.xf-flag-sy { --c: 9; --r: 13; }
+.xf-flag-tw { --c: 10; --r: 13; }
+.xf-flag-tj { --c: 11; --r: 13; }
+.xf-flag-tz { --c: 12; --r: 13; }
+.xf-flag-th { --c: 13; --r: 13; }
+.xf-flag-tl { --c: 14; --r: 13; }
+.xf-flag-tg { --c: 15; --r: 13; }
+.xf-flag-tk { --c: 0; --r: 14; }
+.xf-flag-to { --c: 1; --r: 14; }
+.xf-flag-tt { --c: 2; --r: 14; }
+.xf-flag-tn { --c: 3; --r: 14; }
+.xf-flag-tr { --c: 4; --r: 14; }
+.xf-flag-tm { --c: 5; --r: 14; }
+.xf-flag-tc { --c: 6; --r: 14; }
+.xf-flag-tv { --c: 7; --r: 14; }
+.xf-flag-um { --c: 8; --r: 14; }
+.xf-flag-vi { --c: 9; --r: 14; }
+.xf-flag-ug { --c: 10; --r: 14; }
+.xf-flag-ua { --c: 11; --r: 14; }
+.xf-flag-ae { --c: 12; --r: 14; }
+.xf-flag-gb { --c: 13; --r: 14; }
+.xf-flag-us { --c: 14; --r: 14; }
+.xf-flag-uy { --c: 15; --r: 14; }
+.xf-flag-uz { --c: 0; --r: 15; }
+.xf-flag-vu { --c: 1; --r: 15; }
+.xf-flag-va { --c: 2; --r: 15; }
+.xf-flag-ve { --c: 3; --r: 15; }
+.xf-flag-vn { --c: 4; --r: 15; }
+.xf-flag-wf { --c: 5; --r: 15; }
+.xf-flag-eh { --c: 6; --r: 15; }
+.xf-flag-ye { --c: 7; --r: 15; }
+.xf-flag-zm { --c: 8; --r: 15; }
+.xf-flag-zw { --c: 9; --r: 15; }

@@ -1,21 +1,26 @@
 {{-- Label --}}
 @if ($label)
-    <x-form.label
-        :for="$uuid"
-        :label="$label"
-        :model="$model"
-        :modifier="$component->hasModifier($attributes)"
-        :icon="$icon"
-        :tooltip="$tooltip"
-        :help="$help"
-        :required="$required"
-    />
+    @include('x-form::_label', [
+        'for' => $uuid,
+        'label' => $label,
+        'icon' => $icon,
+        'tooltip' => $tooltip,
+        'popover' => $popover,
+        'required' => $required,
+    ])
 @endif
 
-@if ($group)
+@php
+    $hasPrepend = isset($prepend) && $prepend->isNotEmpty();
+    $hasAppend = isset($append) && $append->isNotEmpty();
+    $hasGroup = $group || $hasPrepend || $hasAppend;
+    $hasLoading = $component->hasModifier($attributes) && $model;
+@endphp
+
+@if ($hasGroup)
     <div
         @class([
-            'flex items-center',
+            'flex items-stretch',
             'text-sm' => $group == 'sm',
             'text-lg' => $group == 'lg',
             'text-xl' => $group == 'xl',
@@ -26,13 +31,26 @@
         {{-- Prepend --}}
         {{ $prepend }}
 
-        <div class="relative" x-data="{ show: false }">
+        <div
+            @class([
+                'relative w-full rounded-lg',
+                'rounded-l-none!' => $hasPrepend,
+                'rounded-r-none!' => $hasAppend,
+            ])
+            x-data="{ show: false }"
+            @if($hasLoading)
+                wire:loading.attr="data-loading"
+                wire:target="{{ $model }}"
+            @endif
+        >
             <input
                 :type="show ? 'text' : 'password'"
                 {{
                     $component->cleanAttributes($attributes)
                         ->class([
                             config('x-form.input'),
+                            'rounded-l-none!' => $hasPrepend,
+                            'rounded-r-none!' => $hasAppend,
                             config('x-form.password.input'),
                             config('x-form.invalid') => $errors->has($rule),
                         ])
@@ -64,7 +82,7 @@
             <button
                 type="button"
                 @click="show = !show"
-                class="{{ config('x-form.password.toggle') }}"
+                class="{{ config('x-form.password.toggle') }} @if($hasLoading) not-in-data-loading:flex hidden @endif"
                 tabindex="-1"
             >
                 <template x-if="!show">
@@ -81,7 +99,7 @@
         {{-- Append --}}
         {{ $append }}
 
-        @if ($group)
+        @if ($hasGroup)
     </div>
 @endif
 

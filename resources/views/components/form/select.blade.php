@@ -15,82 +15,93 @@
             {{ $prepend }}
 
             @if ($label)
-                <x-form.label
-                    :for="$uuid"
-                    :label="$label"
-                    :model="$model"
-                    :modifier="$component->hasModifier($attributes)"
-                    :icon="$icon"
-                    :tooltip="$tooltip"
-                    :help="$help"
-                    :required="$required"
-                />
+                @include('x-form::_label', [
+                    'for' => $uuid,
+                    'label' => $label,
+                    'icon' => $icon,
+                    'tooltip' => $tooltip,
+                    'popover' => $popover,
+                    'required' => $required,
+                ])
             @endif
 
-            <select
-                {{
-                    $component->cleanAttributes($attributes)
-                        ->class([
-                            config('x-form.dropdown.input'),
-                            config('x-form.invalid') => $errors->has($rule)
-                        ])->merge([
-                            'id' => $uuid,
-                            'name' => $name,
-                            'wire:key' => str($name)->slug(),
-                        ])
-                }}
-                {!! $component->resolveChoiceWireModel($attributes) !!}
+            @php
+                $hasLoading = $component->hasModifier($attributes) && $model;
+            @endphp
 
-                @if ($tooltip && !$label)
-                    x-tooltip="{{ $tooltip }}"
-                @endif
-
-                @if ($required)
-                    @change="validate"
+            <div
+                class="relative w-full rounded-lg"
+                @if($hasLoading)
+                    wire:loading.attr="data-loading"
+                    wire:target="{{ $model }}"
                 @endif
             >
-                {{-- Placeholder Option --}}
-                <option value="" disabled @selected(blank($value))>{{ $placeholder !== '-' ? $placeholder : 'Select an option' }}</option>
+                <select
+                    {{
+                        $component->cleanAttributes($attributes)
+                            ->class([
+                                config('x-form.dropdown.input'),
+                                'in-data-loading:pr-9' => $hasLoading,
+                                config('x-form.invalid') => $errors->has($rule)
+                            ])->merge([
+                                'id' => $uuid,
+                                'name' => $name,
+                                'wire:key' => str($name)->slug(),
+                            ])
+                    }}
+                    {!! $component->resolveChoiceWireModel($attributes) !!}
 
-                {{-- Loop through the options --}}
-                @if ($isGrouped)
-                    @foreach ($normalizedList as $grp)
-                        @if ($grp['selectable'])
-                            <option
-                                value="{{ $grp['value'] }}"
-                                class="font-bold"
-                                wire:key="{{ str($name)->slug() . '-g-' . $grp['value'] }}"
-                                @selected((string) $value === $grp['value'])
-                            >{{ $plainText($grp['label']) }}</option>
-                            @foreach ($grp['items'] as $item)
+                    @if ($tooltip && !$label)
+                        x-tooltip="{{ $tooltip }}"
+                    @endif
+
+                    @if ($required)
+                        @change="validate"
+                    @endif
+                >
+                    {{-- Placeholder Option --}}
+                    <option value="" disabled @selected(blank($value))>{{ $placeholder !== '-' ? $placeholder : 'Select an option' }}</option>
+
+                    {{-- Loop through the options --}}
+                    @if ($isGrouped)
+                        @foreach ($normalizedList as $grp)
+                            @if ($grp['selectable'])
                                 <option
-                                    value="{{ $item['value'] }}"
-                                    wire:key="{{ str($name)->slug() . '-' . $item['value'] }}"
-                                    @selected((string) $value === $item['value'])
-                                >&nbsp;&nbsp;{{ $plainText($item['label']) }}</option>
-                            @endforeach
-                        @else
-                            <optgroup label="{{ $plainText($grp['label']) }}">
+                                    value="{{ $grp['value'] }}"
+                                    class="font-bold"
+                                    wire:key="{{ str($name)->slug() . '-g-' . $grp['value'] }}"
+                                    @selected((string) $value === $grp['value'])
+                                >{{ $plainText($grp['label']) }}</option>
                                 @foreach ($grp['items'] as $item)
                                     <option
                                         value="{{ $item['value'] }}"
                                         wire:key="{{ str($name)->slug() . '-' . $item['value'] }}"
                                         @selected((string) $value === $item['value'])
-                                    >{{ $plainText($item['label']) }}</option>
+                                    >&nbsp;&nbsp;{{ $plainText($item['label']) }}</option>
                                 @endforeach
-                            </optgroup>
-                        @endif
-                    @endforeach
-                @else
-                    @foreach ($normalizedList as $item)
-                        <option
-                            value="{{ $item['value'] }}"
-                            wire:key="{{ str($name)->slug() . '-' . $item['value'] }}"
-                            @selected((string) $value === $item['value'])
-                        >{{ $plainText($item['label']) }}</option>
-                    @endforeach
-                @endif
-            </select>
+                            @else
+                                <optgroup label="{{ $plainText($grp['label']) }}">
+                                    @foreach ($grp['items'] as $item)
+                                        <option
+                                            value="{{ $item['value'] }}"
+                                            wire:key="{{ str($name)->slug() . '-' . $item['value'] }}"
+                                            @selected((string) $value === $item['value'])
+                                        >{{ $plainText($item['label']) }}</option>
+                                    @endforeach
+                                </optgroup>
+                            @endif
+                        @endforeach
+                    @else
+                        @foreach ($normalizedList as $item)
+                            <option
+                                value="{{ $item['value'] }}"
+                                wire:key="{{ str($name)->slug() . '-' . $item['value'] }}"
+                                @selected((string) $value === $item['value'])
+                            >{{ $plainText($item['label']) }}</option>
+                        @endforeach
+                    @endif
+                </select>
+            </div>
 
             {{ $append }}
 

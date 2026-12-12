@@ -14,7 +14,7 @@ class FileUrl extends FormElement
         public ?string $icon = null,
         public ?bool $required = false,
         public ?string $tooltip = null,
-        public ?string $help = null,
+        public ?string $popover = null,
         public ?string $rule = null,
         public bool $invalid = false,
         public bool $border = true,

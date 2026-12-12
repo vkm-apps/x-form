@@ -9,20 +9,26 @@
 
 Create beautiful, fully interactive forms in a single line of Blade code. No more repeating boilerplate layouts, validation classes, error handlers, and input styles! 🚀💻
 
-**X-Form** is a highly polished collection of Blade components for **Laravel 11, 12, and 13+**, built on top of **Livewire 3**, **Tailwind CSS 4**, and **AlpineJS 3**. It makes form creation lightning-fast and fully interactive while ensuring complete customization via published configurations.
+**X-Form v2** is a highly polished collection of Blade components for **Laravel 11, 12, and 13+**, built on top of **Livewire 4**, **AlpineJS 3**, and **Tailwind CSS 4**. It makes form creation lightning-fast and fully interactive while ensuring complete customization via published configurations.
 
 To enjoy full compatibility, please install the VKM JS plugins bundle:
 👉 [https://github.com/vkm-apps/vkm-js](https://github.com/vkm-apps/vkm-js)
+
+📖 Interactive Documentation &amp; Live Examples:
+👉 [https://www.vkm-apps/x-form](https://www.vkm-apps/x-form)
 
 ---
 
 ## Requirements
 
-- **PHP**: `^8.1`
+- **PHP**: `^8.2`
 - **Laravel / Support**: `^11.0 | ^12.0 | ^13.0`
-- **Livewire**: `^3.0`
+- **Livewire**: `^4.0`
 - **AlpineJS**: `^3.0`
 - **Tailwind CSS**: `^4.0`
+- **PHP Phone Engine**: `giggsey/libphonenumber-for-php` *(installed automatically via Composer — powers `phone` validation, formatting, and `PhoneCast`)*
+- **Client Phone Formatting (npm peer)**: `libphonenumber-js` (`npm i libphonenumber-js` — required for `<x-form.phone>` client-side `AsYouType` formatting and on-blur rescue; no manual `import` needed in `app.js`, as it is lazy-loaded via `libphonenumber-js/min` on first focus)
+- **VKM JS Plugins (npm)**: `@vkm-js/tooltip`, `@vkm-js/datepicker`, `@vkm-js/modal` *(install only the plugins used by your components)*
 
 ---
 
@@ -41,25 +47,24 @@ php artisan x-form:install
 ```
 
 > [!NOTE]
-> The install command automatically publishes the package configuration file to `config/x-form.php`. You can customize styles, Tailwind classes, default icons, and other behavioral settings.
+> The install command can publish `config/x-form.php` (short `.xf-*` class hooks + behavioral settings), Blade views, and assets. Most visual customization can be done directly in CSS via `--xf-*` custom properties.
 
 ### 1. Tailwind CSS & Asset Imports (`resources/css/app.css`)
 
-Add the `@source` directives so Tailwind CSS 4 scans the package views and your published config, and import the CSS for the `vkm-js` plugins and flag sprites you use:
+Add the `@source` directives so Tailwind CSS 4 scans the package views and your config, and import the X-Form stylesheet (`.xf-*` component classes, `--xf-*` theme tokens, loading animations, CSS icons, and country/phone flag sprites) alongside any `vkm-js` plugin styles you use:
 
 ```css
 /* Scan X-Form Blade views and published config */
-@source '../../vendor/vkm-apps/x-form/resources/views/components/form/*.blade.php';
+@source '../../vendor/vkm-apps/x-form/resources/views/components/**/*.blade.php';
 @source '../../config/x-form.php';
+
+/* X-Form styles (.xf-* classes, CSS tokens, loading animations, flags & icons) */
+@import '../../vendor/vkm-apps/x-form/resources/assets/css/x-form.css';
 
 /* Required vkm-js styles (include the ones your forms use) */
 @import '../../node_modules/@vkm-js/tooltip/src/tooltip.css';       /* tooltip="..." */
 @import '../../node_modules/@vkm-js/datepicker/src/datepicker.css'; /* <x-form.date> */
-@import '../../node_modules/@vkm-js/modal/src/modal.css';           /* <x-form.editor>, <x-form.file-url> */
-
-/* Optional: country & phone flag sprites (needed when using the `flags` prop) */
-@import '../../vendor/vkm-apps/x-form/resources/assets/flags/flags.css';
-/* Or import only the style you need: flags-default.css, flags-rounded.css, or flags-circular.css */
+@import '../../node_modules/@vkm-js/modal/src/modal.css';           /* <x-form.file-url> */
 ```
 
 ### 2. JavaScript & `vkm-js` Plugins (`resources/js/app.js`)
@@ -69,27 +74,43 @@ Register the required `vkm-js` AlpineJS plugins on `alpine:init`:
 ```js
 import tooltip from '@vkm-js/tooltip';
 import datepicker from '@vkm-js/datepicker';
-import editor from '@vkm-js/editor';
 import modal from '@vkm-js/modal';
 
 document.addEventListener('alpine:init', () => {
     Alpine.plugin(tooltip);    // Required for `tooltip="..."` on all components
     Alpine.plugin(datepicker); // Required for <x-form.date>
-    Alpine.plugin(editor);     // Required for <x-form.editor> & <x-form.editor-modal>
-    Alpine.plugin(modal);      // Required for <x-form.editor> & <x-form.file-url>
+    Alpine.plugin(modal);      // Required for <x-form.file-url>
 });
 ```
+
+Also import the core `x-form.js` helper (powers the dynamic in-input loading overlay without adding idle DOM nodes), plus the optional countries script (`<x-form.country>` / `<x-form.phone>`) and lazy rich-text editor loader (`<x-form.editor>`):
+
+```js
+import '../../vendor/vkm-apps/x-form/resources/assets/js/x-form.js';
+import '../../vendor/vkm-apps/x-form/resources/assets/js/x-form-countries.js';
+import '../../vendor/vkm-apps/x-form/resources/assets/js/x-form-editor.js';
+```
+
+And install `libphonenumber-js` in your app (no manual `import` in `resources/js/app.js` is required — `x-form-countries.js` lazy-loads `libphonenumber-js/min` automatically on the first focus of any `<x-form.phone>` field):
+
+```bash
+npm i libphonenumber-js
+```
+
+> [!IMPORTANT]
+> `<x-form.country>` and `<x-form.phone>` require the `x-form-countries.js` import above. `<x-form.phone>` additionally uses `libphonenumber-js` for client-side `AsYouType` formatting and on-blur rescue suggestions (degrading gracefully to plain sanitized input if unavailable).
 
 | `vkm-js` Plugin | Required By |
 |---|---|
 | `tooltip` | `tooltip="..."` attribute on labels, inputs, checkboxes, selects, etc. |
 | `datepicker` | `<x-form.date>` (single & range date pickers) |
-| `editor` | `<x-form.editor>` and `<x-form.editor-modal>` |
-| `modal` | `<x-form.editor>` table modal and `<x-form.file-url>` file manager |
+| `modal` | `<x-form.file-url>` file manager |
 
 > [!TIP]
 > Components like `<x-form.input>`, `<x-form.textarea>`, `<x-form.password>`, `<x-form.code>`, `<x-form.select>`, `<x-form.country>`, `<x-form.phone>`, `<x-form.money>`, `<x-form.checkbox>`, `<x-form.radio>`, and `<x-form.disabled>` work with standard AlpineJS 3 (bundled with Livewire) and only need `tooltip` if you use the `tooltip` prop.
 
+>
+> Tooltips/Popovers: Please note that you can use anywhere in your app x-tooltip for tooltips and x-tooltip.popover for popovers. See [https://github.com/vkm-apps/vkm-js](https://github.com/vkm-apps/vkm-js) for more information.
 ---
 
 ## Available Components
@@ -103,8 +124,10 @@ Here is a summary of the available Blade components and their key features:
 | [`<x-form.password>`](#password) | Password entry | Interactive visibility toggle (eye/eye-off icon) |
 | [`<x-form.code>`](#code-and-two-factor-confirmation) | Verification & OTP codes | Auto-advance focus, paste distribution, configurable digits & groups |
 | [`<x-form.select>`](#select-and-dropdown) | Select dropdowns | Rich searchable dropdowns, grouped & HTML options, native select fallback |
-| [`<x-form.country>`](#country-selector) | Country selector | Built-in country list, searchable by name/ISO, optional flag styles |
-| [`<x-form.phone>`](#phone-input) | International phone input | Searchable dial-code picker, optional flags, combined `+code number` binding |
+| [`<x-form.country>`](#country-selector) | Country selector | 250 countries (249 ISO + `XK`), searchable by name/ISO, Tailwind-styled flags |
+| [`<x-flag>`](#standalone-flags) | Standalone flag | Single sprite, resize/shape with Tailwind classes (`w-6`, `rounded-full`, `square`) |
+| [`<x-form.phone>`](#phone-input) | International phone input | Dial-code picker, `AsYouType`, on-blur rescue, `libphonenumber` backend |
+| [`<x-form.phone-text>`](#phone-display--backend-helpers) | Read-only phone text | Formats stored E.164 values with optional country flag |
 | [`<x-form.checkbox>`](#checkboxes-and-radio-buttons) | Checkboxes | Single/grouped layouts, nested modules with tooltip and group toggles |
 | [`<x-form.radio>`](#checkboxes-and-radio-buttons) | Radio buttons | Consistent styling, horizontal/vertical layouts |
 | [`<x-form.date>`](#date-picker) | Native date picker | Range date pickers, multi-locale, Livewire & plain HTML form bindings |
@@ -122,14 +145,14 @@ Here is a summary of the available Blade components and their key features:
 
 All components inheriting from the core `FormElement` support a set of rich, interactive features that make writing beautiful, accessible interfaces straightforward:
 
-### 1. Tooltips & Help Popovers
+### 1. Tooltips & Popovers
 Add quick informational tips next to your labels automatically.
 - `tooltip="Your message"`: Shows a small info icon next to the label that displays a tooltip on hover.
-- `help="Your rich HTML message"`: Shows an info icon that opens an AlpineJS popover dialog on click.
+- `popover="Your rich HTML message"` (or `<x-slot:popover>` on `<x-form.label>`): Shows an info icon that opens an AlpineJS popover dialog on click via `x-tooltip.popover`.
 
 ```blade
 <x-form.input model="title" label="Title" tooltip="This is a short tooltip." />
-<x-form.input model="slug" label="Slug" help="<strong>URL friendly</strong> slug. Only letters, numbers, and dashes are allowed." />
+<x-form.input model="slug" label="Slug" popover="<strong>URL friendly</strong> slug. Only letters, numbers, and dashes are allowed." />
 ```
 
 ### 2. Required Markings
@@ -199,7 +222,7 @@ A fully customizable input field with automated label generation, validation hig
 | `icon` | `string\|null` | `null` | Icon CSS classes (e.g. FontAwesome) displayed next to the label. |
 | `required` | `bool` | `false` | Marks the field as required (red asterisk). |
 | `tooltip` | `string\|null` | `null` | Tooltip info text. |
-| `help` | `string\|null` | `null` | Rich HTML help popover content. |
+| `popover` | `string\|null` | `null` | Rich HTML popover content. |
 | `group` | `string\|bool` | `false` | Flex sizing wrapper. Values: `'sm'`, `'lg'`, `'xl'`, or `false`. |
 | `validate` | `string\|bool` | `false` | Client-side validation trigger. Values: `'blur'`, `true` (keyup), or `false`. |
 | `border` | `bool` | `true` | Show input border. |
@@ -233,7 +256,7 @@ Textareas support character counts, maximum limits, auto-height resizing, and er
 | `icon` | `string\|null` | `null` | Icon classes beside the label. |
 | `required` | `bool` | `false` | Marks the field as required. |
 | `tooltip` | `string\|null` | `null` | Tooltip text. |
-| `help` | `string\|null` | `null` | Help popover content. |
+| `popover` | `string\|null` | `null` | Popover content. |
 
 ```blade
 {{-- Textarea with a 250-character limit counter --}}
@@ -260,7 +283,7 @@ A secure password input that automatically renders a show/hide toggle button (ey
 | `icon` | `string\|null` | `null` | Icon classes next to the label. |
 | `required` | `bool` | `false` | Marks the field as required. |
 | `tooltip` | `string\|null` | `null` | Tooltip text. |
-| `help` | `string\|null` | `null` | Help popover content. |
+| `popover` | `string\|null` | `null` | Popover content. |
 | `group` | `string\|null` | `null` | Sized wrapper. Supported values: `'sm'`, `'lg'`, `'xl'`, or `null`. |
 | `validate` | `string\|bool` | `false` | Real-time validation trigger (`'blur'`, `true`, or `false`). |
 
@@ -297,7 +320,7 @@ As the user types into each box, focus automatically advances to the next. Suppo
 | `autofocus` | `bool` | `false` | Automatically focuses the first box on page load. |
 | `required` | `bool` | `false` | Marks the field as required. |
 | `tooltip` | `string\|null` | `null` | Tooltip text. |
-| `help` | `string\|null` | `null` | Help popover content. |
+| `popover` | `string\|null` | `null` | Popover content. |
 | `icon` | `string\|null` | `null` | Icon next to label. |
 | `validate` | `string\|bool` | `false` | Client-side validation trigger (`'blur'`, `true`, or `false`). |
 
@@ -328,12 +351,12 @@ Renders an interactive dropdown with custom searching, grouped options, sanitize
 | `groupValue` | `bool` | `false` | Allow group headers themselves to be selectable (`'Group' => ['value' => ..., 'items' => [...]]`). |
 | `html` | `bool` | `false` | Allow sanitized HTML formatting inside option and group labels. |
 | `confirm` | `string\|null` | `null` | Optional confirmation prompt before changing selection. |
-| `dropdown` | `bool` | `true` | Renders a styled custom dropdown. Set to `false` to fallback to native `<select>`. |
+| `legacy` | `bool` | `false` | Set to `true` to fallback to a native `<select>` instead of the styled custom dropdown. |
 | `minWidth` | `string` | `'revert-layer'` | Set dropdown container minimum width (e.g. `'250px'`). |
 | `maxHeight` | `string` | `'400px'` | Set dropdown container maximum height (e.g. `'300px'`). |
 | `required` | `bool` | `false` | Marks the field as required. |
 | `tooltip` | `string\|null` | `null` | Tooltip text. |
-| `help` | `string\|null` | `null` | Help popover content. |
+| `popover` | `string\|null` | `null` | Popover content. |
 | `live` | `bool` | `false` | Force live updates immediately upon item selection. |
 
 ### Options Array Format
@@ -379,7 +402,7 @@ public function statusList(): array
     :list="$this->statusList"
     model="status"
     label="Status"
-    :dropdown="false"
+    legacy
 />
 ```
 
@@ -387,7 +410,10 @@ public function statusList(): array
 
 ## Country Selector
 
-A dedicated country dropdown built on top of `<x-form.select>`, preloaded with countries (ISO codes, names, and SVG/icon flags) and searchable by default.
+A dedicated country dropdown built on top of `<x-form.select>`, preloaded with all 249 ISO 3166-1 alpha-2 entries plus Kosovo (`XK`) and searchable by name or ISO code.
+
+> [!NOTE]
+> **Requirements:** Import `x-form-countries.js` in `resources/js/app.js` (required) and `x-form.css` in `resources/css/app.css` (required when using `flags`).
 
 ```blade
 <x-form.country model="country" label="Country" />
@@ -399,23 +425,75 @@ Inherits all `<x-form.select>` properties (with `searchable` defaulting to `true
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `flags` | `string\|bool\|null` | `false` | Show country flags. Accepts `true` / `'default'`, `'rounded'`, `'circular'`, or `false`. |
+| `flags` | `string\|bool\|null` | `false` | Show country flags. Accepts `true`, `'rounded'`, `'circular'`, or custom Tailwind classes (e.g. `'w-6 rounded-md'`). |
 | `searchable` | `bool` | `true` | Filter countries by name or ISO code. |
-| `list` | `array\|null` | `null` | Optional custom country list override (defaults to all countries). |
+| `list` | `array\|null` | `null` | Optional custom country list override (defaults to all 250 entries). |
 
 ```blade
 {{-- With rounded flags and native live updates --}}
 <x-form.country model="billing_country" label="Billing Country" flags="rounded" live />
 
-{{-- With circular flags and inline search --}}
+{{-- With circular flags or custom Tailwind classes --}}
 <x-form.country model="shipping_country" label="Shipping Country" flags="circular" inline />
+<x-form.country model="office_country" label="Office" flags="w-6 rounded-md" />
+```
+
+### Country Enum, Helpers & Validation
+
+```php
+use VkmApps\XForm\Enums\Country;
+use VkmApps\XForm\Support\Countries;
+
+// Eloquent model cast
+protected $casts = [
+    'country' => Country::class,
+];
+
+$user->country->value;   // 'GR'
+$user->country->title(); // 'Greece'
+$user->country->dial();  // '+30'
+
+// O(1) lookup helpers
+Countries::exists('GR');          // true
+Countries::findByDial('+1 416');  // prefers anchor (US) or preferred ISO
+```
+
+Validation rules:
+
+| Rule | Validates |
+|---|---|
+| `'country'` | Valid country ISO code (case-insensitive, accepts `Country` enum or `XK`) |
+| `'country:tel'` | Valid dialing prefix (e.g. `+33` or `33`) |
+| `'country:language'` | Valid ISO 639 language code |
+| `'country:locale'` | Valid `ll_CC` / `ll-CC` pair (loosely coupled: any known language + any known ISO, e.g. `fr_CH`, `en_GR`) |
+
+---
+
+## Standalone Flags
+
+All flags come from a single cached 4:3 sprite (`flags.webp`) and are sized and shaped with standard Tailwind classes:
+
+```blade
+<x-flag iso-code="GR" />
+<x-flag :iso-code="$user->country" class="w-6 rounded-md" />
+<x-flag iso-code="FR" square class="size-6 rounded-full" />
+
+{{-- Or directly with <i> --}}
+<i class="xf-flag xf-flag-gr w-6 rounded-md"></i>
+<i class="xf-flag xf-flag--square xf-flag-gr size-6 rounded-full"></i>
 ```
 
 ---
 
 ## Phone Input
 
-An international phone number field combining a searchable country dial-code picker with a numeric phone input. Automatically binds and submits the full international number (e.g. `+30 6912345678`) and parses existing international values on initialization.
+An international phone number field combining a searchable country dial-code picker with a `type="tel"` / `autocomplete="tel"` input, lazy-loaded `libphonenumber-js/min` `AsYouType` formatting (caret-at-end safe), `+`/`00` prefix switching, and on-blur smart rescue suggestions.
+
+> [!NOTE]
+> **Requirements:**
+> - Import `x-form-countries.js` in `resources/js/app.js` (required) and `x-form.css` in `resources/css/app.css` (required when using `flags`).
+> - Install `npm i libphonenumber-js` in your host app for client-side `AsYouType` formatting and on-blur rescue suggestions (**no manual `import` in `app.js` needed** — `libphonenumber-js/min` is lazy-loaded on first focus).
+> - Backend validation (`phone` rules) and formatting (`Phone` helper / `PhoneCast`) use `giggsey/libphonenumber-for-php`, which is installed automatically via Composer.
 
 ```blade
 <x-form.phone model="phone" label="Phone Number" default-country="GR" flags />
@@ -427,18 +505,52 @@ An international phone number field combining a searchable country dial-code pic
 |---|---|---|---|
 | `model` | `string\|null` | `null` | The Livewire model property to bind to. |
 | `label` | `string\|null` | `null` | Text label display. |
-| `defaultCountry` | `string\|null` | `config('x-form.phone.default_country', 'GR')` | Default ISO country code for the dial-code picker (e.g. `'GR'`, `'US'`, `'DE'`). |
-| `flags` | `string\|bool\|null` | `false` | Show country flags in the picker (`true`/`'default'`, `'rounded'`, `'circular'`, or `false`). |
-| `value` | `string\|null` | `null` | Initial phone value for plain HTML forms. |
-| `placeholder` | `string\|null` | `null` | Placeholder text for the phone number input. |
+| `defaultCountry` | `Country\|string\|null` | `config('x-form.phone.default_country', 'GR')` | Default ISO code (or `Country` enum) for the dial-code picker. |
+| `flags` | `string\|bool\|null` | `false` | Show country flags (`true`, `'rounded'`, `'circular'`, or Tailwind classes). |
+| `value` | `PhoneNumber\|string\|null` | `null` | Initial phone value for plain HTML forms. |
+| `placeholder` | `string\|null` | `null` | Custom placeholder (defaults to a national example for `defaultCountry`). |
 | `icon` | `string\|null` | `null` | Icon classes next to the label. |
 | `required` | `bool` | `false` | Marks the field as required. |
 | `tooltip` | `string\|null` | `null` | Tooltip text. |
-| `help` | `string\|null` | `null` | Help popover content. |
+| `popover` | `string\|null` | `null` | Popover content. |
 | `group` | `string\|bool\|null` | `false` | Sizing wrapper (`'sm'`, `'lg'`, `'xl'`, or `false`). |
 | `validate` | `string\|bool` | `false` | Client-side validation trigger (`'blur'`, `true`, or `false`). |
 | `border` | `bool` | `true` | Show input border. |
 | `invalid` | `bool` | `false` | Manually force validation error styling. |
+
+### Phone Display & Backend Helpers
+
+```php
+use VkmApps\XForm\Casts\PhoneCast;
+use VkmApps\XForm\Support\Phone;
+
+// Eloquent cast (stores E.164, returns Stringable PhoneNumber)
+protected $casts = [
+    'phone' => PhoneCast::class,
+];
+
+Phone::isValid('+1 212-555-0199');                 // true
+Phone::normalize('0033 2 10 41 44 54');            // '+33210414454'
+Phone::format('+12125550199');                     // '+1 212-555-0199'
+Phone::format('+12125550199', 'national');         // '(212) 555-0199'
+Phone::country('+14165550100');                    // Country::CA
+Phone::type('+306912345678');                      // 'mobile'
+```
+
+Read-only display component:
+
+```blade
+<x-form.phone-text :value="$user->phone" format="international" flag class="size-4 rounded-sm" />
+```
+
+Validation rules (`giggsey/libphonenumber-for-php`):
+
+| Rule | Behavior |
+|---|---|
+| `'phone'` | Any valid international number (`00` prefix accepted); suggests `"Did you mean +33…?"` when rescuable |
+| `'phone:US'` / `'phone:GR,FR'` | Valid and belongs to the listed region(s) (area-code aware: `+1 416…` → `CA`) |
+| `'phone:mobile'` / `'phone:fixed'` / `'phone:voip'` | Restrict allowed number types (comma-combinable, e.g. `'phone:GR,mobile'`) |
+| `'phone:no_premium'` / `'phone:no_toll_free'` / `'phone:no_shared_cost'` | Block service number types |
 
 ---
 
@@ -474,7 +586,7 @@ If you pass the `:list` attribute, the component renders a list of checkboxes ma
 | `horizontal` | `bool` | `false` | Render list horizontally. (Vertical stack is the default). |
 | `required` | `bool` | `false` | Marks the field as required. |
 | `tooltip` | `string\|null` | `null` | Tooltip icon and message text. |
-| `help` | `string\|null` | `null` | Help popover icon and HTML content. |
+| `popover` | `string\|null` | `null` | Popover icon and HTML content. |
 | **Checkbox Only** | | | |
 | `grouped` | `bool` | `false` | Enables nested category groups (requires multi-dimensional list). |
 | `group` | `bool` | `false` | Alias for `grouped`. |
@@ -552,11 +664,12 @@ A powerful, native-feeling calendar date input wrapper that uses the AlpineJS da
 | `name` | `string\|null` | `null` | Name attribute. |
 | `label` | `string\|null` | `null` | Text label display. |
 | `range` | `bool` | `false` | Enable range picker (displays side-by-side start and end inputs). |
+| `month` | `bool` | `false` | Enable month picker mode (`x-datepicker.month`). |
 | `locale` | `string` | `'en'` | Locale language code (e.g. `'el'`, `'es'`, `'de'`). |
 | `required` | `bool` | `false` | Marks field as required. |
 | `icon` | `string\|null` | `null` | Custom icon beside label. |
 | `tooltip` | `string\|null` | `null` | Tooltip info text. |
-| `help` | `string\|null` | `null` | Help popover content. |
+| `popover` | `string\|null` | `null` | Popover content. |
 
 ### Single Date Picker
 ```blade
@@ -567,6 +680,12 @@ A powerful, native-feeling calendar date input wrapper that uses the AlpineJS da
 When `range` is enabled, the component displays two side-by-side inputs for selecting start and end boundaries.
 ```blade
 <x-form.date model="travel_dates" range label="Travel Duration" />
+```
+
+### Month Picker
+Pass `month` to enable month selection mode:
+```blade
+<x-form.date model="billing_month" month label="Billing Month" />
 ```
 
 ### Locales Support
@@ -665,7 +784,7 @@ A locale-aware money input component built with AlpineJS. While editing, it acce
 | `icon` | `string\|null` | `null` | Icon classes next to the label.                                                                                                 |
 | `required` | `bool` | `false` | Marks the field as required (red asterisk).                                                                                     |
 | `tooltip` | `string\|null` | `null` | Tooltip info text.                                                                                                              |
-| `help` | `string\|null` | `null` | Rich HTML help popover content.                                                                                                 |
+| `popover` | `string\|null` | `null` | Rich HTML popover content.                                                                                                     |
 | `group` | `string\|bool` | `false` | Sizing wrapper. Supported values: `'sm'`, `'lg'`, `'xl'`, or `false`.                                                           |
 | `validate` | `string\|bool` | `false` | Client-side validation trigger. Supported values: `'blur'`, `true` (keyup), or `false`.                                         |
 | `border` | `bool` | `true` | Show input border.                                                                                                              |
@@ -696,25 +815,54 @@ You can specify custom decimal places (e.g., for commodities, exchange rates, or
 An HTML WYSIWYG editor containing formatting tools, custom text and highlight colors, table structures, and links. It also has features for YouTube embeds, image sizing, and Livewire File Manager integrations.
 
 ```blade
-<x-form.editor model="html_content" label="Rich Text Content" with-filemanager />
+<x-form.editor model="html_content" label="Rich Text Content" />
 ```
 
 ### Component Properties
 
-| Attribute         | Type | Default | Description                                                                          |
-|-------------------|---|---|--------------------------------------------------------------------------------------|
-| `model`           | `string\|null` | `null` | Livewire model property to bind to.                                                  |
-| `label`           | `string\|null` | `null` | Text label display.                                                                  |
-| `content`         | `string\|null` | `null` | Initial HTML content.                                                                |
-| `watch-for`       | `string\|null` | `null` | Tracked variable (e.g. language) to force reactive HTML updates when records switch. |
-| `withFilemanager` | `bool` | `false` | Enable Livewire File Manager button for inserting media URLs.                        |
+| Attribute   | Type           | Default | Description                                                                          |
+|-------------|----------------|---------|--------------------------------------------------------------------------------------|
+| `model`     | `string\|null` | `null`  | Livewire model property to bind to.                                                  |
+| `label`     | `string\|null` | `null`  | Text label display.                                                                  |
+| `content`   | `string\|null` | `null`  | Initial HTML content (optional; automatically synced from `model` if omitted).       |
+| `watch-for` | `string\|null` | `null`  | Tracked variable (e.g. language) to force reactive HTML updates when records switch. |
+| `disk`      | `string\|null` | `null`  | Optional filesystem disk override for this editor when `#[FileManager]` is enabled.  |
 
-> [!IMPORTANT]
-> **Singleton Table Editor Requirement**
-> To use the rich text editor's custom table builder, you must render the shared editor modal singleton once in your application's layout file (usually right before the closing `</body>` tag):
-> ```blade
-> <x-form.editor-modal />
-> ```
+> [!NOTE]
+> **Auto-Injected Singletons**
+> The shared table modal, image editor modal, video embed modal, color picker, and table context menu are automatically injected once per page by `<x-form.editor>` via `@once` + `x-teleport="body"`. No manual `<x-form.editor-modal />` placement is needed, and multiple editors on the same page share these singletons with deferred initialization on interaction/visibility.
+
+### Enabling the File Manager (`#[FileManager]`)
+
+Add the `#[FileManager]` attribute to your Livewire component to enable the Media Manager button on all `<x-form.editor>` instances in that component using a single shared `<livewire:filemanager>` modal:
+
+```php
+use Livewire\Component;
+use VkmApps\XForm\Attributes\FileManager;
+
+#[FileManager] // Uses config('x-form.disk.name') by default
+class EditPost extends Component
+{
+    // ...
+}
+```
+
+To override the configured filesystem disk for a specific Livewire component, pass the disk name to the attribute:
+
+```php
+#[FileManager('s3')]
+class EditPost extends Component
+{
+    // ...
+}
+```
+
+Individual editors can also override the disk via `disk="..."`. One isolated `<livewire:filemanager>` singleton is mounted per unique disk on the page, keeping `$disk_name` locked server-side:
+
+```blade
+<x-form.editor model="body" />
+<x-form.editor model="attachments_html" disk="s3" />
+```
 
 ### Reactive Array Updates
 If you are updating dynamic models and arrays inside Livewire and need the text editor's HTML to stay reactive without breaking input focus, pass the identifier of the tracked array inside the `watch-for` property. For example let's say we change a locale to view content.fr from content.en then for $locale we do:
@@ -777,7 +925,7 @@ The `x-form.file-url` component combines a standard input field with the package
 | `placeholder`| `string\|null` | `null` | Input placeholder text. |
 | `required` | `bool` | `false` | Marks field as required. |
 | `tooltip` | `string\|null` | `null` | Tooltip info text. |
-| `help` | `string\|null` | `null` | Help popover content. |
+| `popover` | `string\|null` | `null` | Popover content. |
 | `validate` | `string\|bool` | `false` | Real-time validation trigger (`'blur'`, `true`, or `false`). |
 | `border` | `bool` | `true` | Show input border. |
 
@@ -796,12 +944,12 @@ A lightweight, centralized Blade component that renders vector SVGs from the pac
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `name` | `string` | *(Required)* | Predefined icon name key. |
-| `class` | `string` | `'size-5'` | Custom CSS classes applied to the SVG tag. |
+| `class` | `string` | `'size-4'` | Custom CSS classes applied to the SVG tag (defaults to `config('x-form.icon_size', 'size-4')`). |
 
 ### Predefined Icon Names
 The following keys are supported out-of-the-box:
 
-`paragraph`, `headings`, `textcase`, `fontsize`, `bold`, `italic`, `underline`, `strikethrough`, `superscript`, `subscript`, `code`, `textcolor`, `backgroundcolor`, `alignment`, `alignleft`, `aligncenter`, `alignright`, `ul`, `ol`, `letter_list`, `table`, `link`, `video`, `image`, `cleanup`, `chevron-up`, `chevron-down`, `chevron-left`, `chevron-right`, `settings`, `trash`.
+`paragraph`, `headings`, `textcase`, `fontsize`, `bold`, `italic`, `underline`, `strikethrough`, `superscript`, `subscript`, `code`, `textcolor`, `backgroundcolor`, `alignment`, `alignleft`, `aligncenter`, `alignright`, `ul`, `ol`, `letter_list`, `table`, `link`, `video`, `image`, `cleanup`, `chevron-up`, `chevron-down`, `chevron-left`, `chevron-right`, `settings`, `trash`, `copy`, `link-chain`, `email`, `phone`, `fax`, `map`, `info`, `folder`.
 
 ---
 
@@ -816,15 +964,115 @@ php artisan vendor:publish --tag=x-form:views
 
 The view files will be copied to `resources/views/vendor/x-form/`, allowing you to modify them without losing package update capabilities.
 
-### Custom Styling in `config/x-form.php`
-The styling is completely driven by configuration values. You can change global background behaviors, focus states, sizes, and borders:
+### Custom Styling via CSS Variables & `config/x-form.php`
+All X-Form components use lightweight `.xf-*` CSS classes defined inside `@layer components` in `x-form.css`, configured via CSS custom properties (`--xf-*`) and short class hooks in `config/x-form.php`.
+
+> [!TIP]
+> **One change, every form updated:** Override any `--xf-*` token in your `resources/css/app.css` to restyle every form globally (or scope overrides to a wrapper class like `.compact-form`), or append Tailwind utilities directly to any key in `config/x-form.php`.
+
+#### 1. Override CSS Tokens in `resources/css/app.css`
+
+```css
+/* Global overrides */
+:root {
+    --xf-padding-x: 0.75rem;
+    --xf-padding-y: 0.5rem;
+    --xf-border-width: 2px;
+    --xf-radius: 0.5rem;
+    --xf-text-size: 0.875rem;
+    --xf-accent: #10b981;
+    --xf-accent-ring: rgb(16 185 129 / 0.3);
+
+    /* Loading ring & Counter-Flow Prism beams */
+    --xf-loading-speed: 1.6s;
+    --xf-loading-primary: #6366f1;
+    --xf-loading-secondary: #a5b4fc;
+    --xf-loading-highlight: #ffffff;
+}
+
+/* Dark mode overrides (follows your app's dark variant) */
+@variant dark {
+    :root {
+        --xf-border-color: rgb(255 255 255 / 0.4);
+        --xf-accent: #34d399;
+    }
+}
+
+/* Scoped overrides (e.g. dense tables or modals) */
+.compact-form {
+    --xf-padding-x: 0.5rem;
+    --xf-padding-y: 0.25rem;
+    --xf-text-size: 0.75rem;
+}
+```
+
+#### Complete `--xf-*` Token Reference
+
+##### Sizing & Layout
+| Variable | Default | Purpose |
+| :--- | :--- | :--- |
+| `--xf-padding-x` | `0.75rem` | Horizontal padding for inputs, selects, triggers, and disabled blocks |
+| `--xf-padding-y` | `0.5rem` | Vertical padding for inputs, selects, triggers, and disabled blocks |
+| `--xf-border-width` | `1px` | Border thickness across all fields and wrappers |
+| `--xf-radius` | `0.5rem` | Corner radius for inputs, dropdowns, cards, and editor wrapper |
+| `--xf-text-size` | `0.875rem` | Font size for labels, inputs, dropdown items, and editor body |
+| `--xf-text-line-height` | `1.25rem` | Line height paired with `--xf-text-size` |
+| `--xf-transition` | `all 200ms cubic-bezier(0.4, 0, 0.2, 1)` | Transition timing for borders, rings, and interactive states |
+
+##### Colors (Light / Dark)
+| Variable | Light Default | Dark Default | Purpose |
+| :--- | :--- | :--- | :--- |
+| `--xf-bg` | `transparent` | *(inherited)* | Field background |
+| `--xf-text-color` | `rgb(0 0 0 / 0.8)` | `rgb(255 255 255 / 0.9)` | Primary text & label color |
+| `--xf-text-secondary` | `rgb(0 0 0 / 0.7)` | `rgb(255 255 255 / 0.7)` | Disabled block text & upload button text |
+| `--xf-text-muted` | `rgb(0 0 0 / 0.55)` | `rgb(255 255 255 / 0.55)` | Hints, empty states, separators, subtitles |
+| `--xf-placeholder-color` | `rgb(0 0 0 / 0.45)` | `rgb(255 255 255 / 0.45)` | Placeholder text & subtle icon buttons |
+| `--xf-border-color` | `rgb(0 0 0 / 0.3)` | `rgb(255 255 255 / 0.35)` | Default field border |
+| `--xf-border-hover` | `rgb(0 0 0 / 0.5)` | `rgb(255 255 255 / 0.6)` | Hover border & checked checkbox border |
+| `--xf-border-subtle` | `rgb(0 0 0 / 0.15)` | `rgb(255 255 255 / 0.2)` | Dropdown menus, upload cards, check/radio boxes |
+| `--xf-divider-color` | `rgb(0 0 0 / 0.1)` | `rgb(255 255 255 / 0.1)` | Dividers, progress tracks, search footers |
+| `--xf-surface` | `rgb(255 255 255 / 0.95)` | `rgb(24 24 27 / 0.95)` | Dropdown menu surface |
+| `--xf-surface-subtle` | `rgb(0 0 0 / 0.02)` | `rgb(255 255 255 / 0.04)` | Dropzone, upload cards, editor toolbar |
+| `--xf-surface-hover` | `rgb(0 0 0 / 0.05)` | `rgb(255 255 255 / 0.1)` | Hover background on dropdown items & buttons |
+| `--xf-surface-chip` | `rgb(0 0 0 / 0.08)` | `rgb(255 255 255 / 0.12)` | Search chips & native file button background |
+| `--xf-input-search-bg` | `#f4f4f5` | `rgb(39 39 42 / 0.9)` | Dropdown inner search input background |
+
+##### Accent, Validation & State
+| Variable | Light Default | Dark Default | Purpose |
+| :--- | :--- | :--- | :--- |
+| `--xf-accent` | `#2563eb` | `#60a5fa` | Focus border & active dropzone border |
+| `--xf-accent-ring` | `rgb(37 99 235 / 0.3)` | `rgb(96 165 250 / 0.3)` | Focus ring shadow |
+| `--xf-accent-soft` | `rgb(59 130 246 / 0.12)` | `rgb(96 165 250 / 0.15)` | Info trigger & dragging dropzone background |
+| `--xf-accent-soft-hover` | `rgb(59 130 246 / 0.22)` | `rgb(96 165 250 / 0.25)` | Info trigger hover background |
+| `--xf-accent-text` | `#2563eb` | `#60a5fa` | Info trigger & search "load more" text |
+| `--xf-invalid` | `rgb(220 38 38 / 0.8)` | `rgb(248 113 113 / 0.8)` | Invalid field border |
+| `--xf-invalid-hover` | `#dc2626` | `#f87171` | Invalid field hover/focus border |
+| `--xf-invalid-ring` | `rgb(220 38 38 / 0.3)` | `rgb(248 113 113 / 0.3)` | Invalid field focus ring |
+| `--xf-invalid-soft` | `rgb(239 68 68 / 0.1)` | `rgb(248 113 113 / 0.15)` | Upload remove button hover background |
+| `--xf-required-color` | `#ef4444` | *(inherited)* | Required `*` indicator color |
+| `--xf-error-color` | `#dc2626` | `#f87171` | Validation error message text |
+| `--xf-dirty-border` | `rgb(245 158 11 / 0.7)` | *(inherited)* | Dirty field border (`wire:dirty.class`) |
+
+##### Loading Animations (Counter-Flow Prism & Magnetic Ring)
+| Variable | Default | Purpose |
+| :--- | :--- | :--- |
+| `--xf-loading-speed` | `1.6s` | Base rotation duration (`0.9s` fast, `1.6s` normal, `2.6s` slow) |
+| `--xf-loading-primary` | `#6366f1` | Clockwise beam & spinner accent |
+| `--xf-loading-secondary` | `#a5b4fc` | Counter-clockwise prism beam |
+| `--xf-loading-highlight` | `#ffffff` | Peak flare where beams cross |
+| `--xf-loading-from` | `#6366f1` | Ring gradient start stop |
+| `--xf-loading-via` | `#a5b4fc` | Ring gradient second stop |
+| `--xf-loading-via2` | `#c7d2fe` | Ring gradient third stop |
+| `--xf-loading-to` | `#4f46e5` | Ring gradient end stop |
+
+#### 2. Append Tailwind Utilities in `config/x-form.php`
+Because `.xf-*` classes live in `@layer components`, any Tailwind utility added to `config/x-form.php` (or directly on a component via `class="..."`) overrides cleanly without `!important`:
 
 ```php
-'inputs' => [
-    'bg'      => 'bg-black/5 dark:bg-white/5 backdrop-blur-md shadow-xs',
-    'border'  => 'border border-black/5 dark:border-white/10',
-    'focus'   => 'focus:ring-2 focus:ring-blue-500/50 dark:focus:ring-blue-400/50 focus:shadow-md outline-none',
-],
+'input'        => 'xf-input border-2 rounded-none',
+'textarea'     => 'xf-textarea min-h-32',
+'label'        => 'xf-label tracking-normal',
+'border-dirty' => 'xf-border-dirty',
 ```
 
 ---

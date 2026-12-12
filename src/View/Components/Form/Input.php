@@ -15,7 +15,7 @@ class Input extends FormElement
         public ?string $type = 'text',
         public ?bool $required = false,
         public ?string $tooltip = null,
-        public ?string $help = null,
+        public ?string $popover = null,
         public ?string $rule = null,
         public bool $invalid = false,
         public bool $border = true,

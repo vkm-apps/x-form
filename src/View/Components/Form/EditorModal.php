@@ -7,20 +7,17 @@ use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
 /**
- * Singleton table editor modal component.
+ * Legacy table editor modal component (no-op).
  *
- * Render once per page (before </body>) in your application layout:
- *
- *     <x-form.editor-modal />
- *
- * All <x-form.editor> instances communicate with this modal via the
- * custom window event 'editor:open-table-modal'. The Alpine data component
- * 'editorTableModal' (registered by the JS bundle) handles the state.
+ * `<x-form.editor>` now auto-injects `x-form::editor-modal` once per page via
+ * `@once` + `x-teleport="body"`, so `<x-form.editor-modal />` is kept as a safe
+ * no-op for backwards compatibility and will not trigger premature
+ * `editorTableModal` Alpine evaluation or duplicate modals.
  */
 class EditorModal extends Component
 {
     public function render(): View|Closure|string
     {
-        return view('x-form::editor-modal');
+        return '';
     }
 }

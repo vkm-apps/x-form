@@ -40,9 +40,9 @@ class FileManager extends Component
 
     public ?string $error = null; // show error in frontend
 
-    public function mount(): void
+    public function mount(?string $disk = null): void
     {
-        $this->disk_name = config('x-form.disk.name');
+        $this->disk_name = $disk ?: config('x-form.disk.name');
         $this->allowed_mime_types = $this->getBrowserMimeTypes();
     }
 

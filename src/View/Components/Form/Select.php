@@ -29,7 +29,7 @@ class Select extends FormElement
         public ?string $model = null,
         public ?string $rule = null,
         public ?string $tooltip = null,
-        public ?string $help = null,
+        public ?string $popover = null,
         public ?string $confirm = null,
         public ?bool $group = false,
         public bool $groupValue = false,
@@ -39,7 +39,7 @@ class Select extends FormElement
         public ?bool $searchable = false,
         public ?bool $inline = false,
         public bool $live = false,
-        public bool $dropdown = true,
+        public bool $legacy = false,
     ) {
         parent::__construct();
     }
@@ -217,7 +217,7 @@ class Select extends FormElement
 
     public function render(): View|Closure|string
     {
-        // If dropdown is true, render the custom dropdown, otherwise render standard select
-        return $this->dropdown ? view('x-form::dropdown') : view('x-form::select');
+        // If legacy is true, render standard HTML <select>, otherwise render custom dropdown
+        return $this->legacy ? view('x-form::select') : view('x-form::dropdown');
     }
 }

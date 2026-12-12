@@ -135,7 +135,7 @@ abstract class FormElement extends Component
     }
 
     /**
-     * Normalize the flag attribute into a sprite style name, or null when disabled.
+     * Normalize the flag attribute into base/utility CSS classes, or null when disabled.
      */
     protected function resolveFlagStyle(string|bool|null $flag): ?string
     {
@@ -144,14 +144,18 @@ abstract class FormElement extends Component
         }
 
         if ($flag === true || $flag === 'true' || $flag === '1') {
-            return 'default';
+            return 'xf-flag';
         }
 
-        $normalized = strtolower(trim($flag));
+        $trimmed = trim($flag);
+        $normalized = strtolower($trimmed);
 
-        return in_array($normalized, ['default', 'rounded', 'circular'], true)
-            ? $normalized
-            : 'default';
+        return match ($normalized) {
+            'default' => 'xf-flag',
+            'rounded' => 'xf-flag rounded-sm',
+            'circular' => 'xf-flag xf-flag--square rounded-full',
+            default => str_contains($trimmed, 'xf-flag') ? $trimmed : 'xf-flag ' . $trimmed,
+        };
     }
 
     abstract public function render(): View|Closure|string;

@@ -150,14 +150,14 @@
     wire:key="{{ $uuid }}"
 >
     @if($label)
-        <x-form.label
-            :label="$label"
-            :model="$model"
-            :modifier="$isLive"
-            :tooltip="$tooltip"
-            :help="$help"
-            :required="$required"
-        />
+        @include('x-form::_label', [
+            'for' => null,
+            'label' => $label,
+            'icon' => null,
+            'tooltip' => $tooltip,
+            'popover' => $popover,
+            'required' => $required,
+        ])
     @endif
 
     <div
@@ -186,73 +186,86 @@
             />
         @endif
 
-        <button
-            type="button"
-            x-ref="dropdown"
-            @click="opened = !opened"
-            {{
-                $component->cleanAttributes($attributes)
-                    ->class([
-                        config('x-form.dropdown.input'),
-                        config('x-form.invalid') => $errors->has($rule)
-                    ])->merge([
-                        'id' => 'btn_' . $uuid,
-                        'class' => config('x-form.dropdown.button', '')
-                    ])
-            }}
-            @if($searchable && !$inline) x-show="!opened" @endif
-            :aria-expanded="opened"
-            aria-haspopup="listbox"
-        >
-            @if($icon)
-                @if(str($icon)->contains(['<i', '<svg', '<img', '<span']))
-                    {!! $icon !!}
-                @else
-                    <i class="{{ $icon }} me-1 shrink-0"></i>
-                @endif
+        @php
+            $hasLoading = $isLive && $model;
+        @endphp
+
+        <div
+            class="relative w-full rounded-lg"
+            @if($hasLoading)
+                wire:loading.attr="data-loading"
+                wire:target="{{ $model }}"
             @endif
-
-            <span
-                class="{{ $html ? 'normal-case' : 'capitalize' }} text-sm bg-transparent! border-none! block w-full min-w-0 text-left whitespace-normal break-words pe-4"
-                @if($html)
-                    x-html="title"
-                @else
-                    x-text="title"
+        >
+            <button
+                type="button"
+                x-ref="dropdown"
+                @click="opened = !opened"
+                {{
+                    $component->cleanAttributes($attributes)
+                        ->class([
+                            config('x-form.dropdown.input'),
+                            'in-data-loading:pr-9' => $hasLoading,
+                            config('x-form.invalid') => $errors->has($rule)
+                        ])->merge([
+                            'id' => 'btn_' . $uuid,
+                            'class' => config('x-form.dropdown.button', '')
+                        ])
+                }}
+                @if($searchable && !$inline) x-show="!opened" @endif
+                :aria-expanded="opened"
+                aria-haspopup="listbox"
+            >
+                @if($icon)
+                    @if(str($icon)->contains(['<i', '<svg', '<img', '<span']))
+                        {!! $icon !!}
+                    @else
+                        <i class="{{ $icon }} me-1 shrink-0"></i>
+                    @endif
                 @endif
-            ></span>
 
-            <template x-if="model !== ''">
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    class="{{ config('x-form.icon_size') }} shrink-0"
-                    @click.stop="clearItem()"
-                >
-                    <path d="M18 6 6 18" />
-                    <path d="m6 6 12 12" />
-                </svg>
-            </template>
+                <span
+                    class="{{ $html ? 'normal-case' : 'capitalize' }} text-sm bg-transparent! border-none! block w-full min-w-0 text-left whitespace-normal break-words pe-4"
+                    @if($html)
+                        x-html="title"
+                    @else
+                        x-text="title"
+                    @endif
+                ></span>
 
-            <template x-if="model === ''">
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    class="{{ config('x-form.icon_size') }} shrink-0"
-                >
-                    <path d="m6 9 6 6 6-6" />
-                </svg>
-            </template>
-        </button>
+                <template x-if="model !== ''">
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="{{ config('x-form.icon_size') }} shrink-0 @if($hasLoading) not-in-data-loading:block hidden @endif"
+                        @click.stop="clearItem()"
+                    >
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                    </svg>
+                </template>
+
+                <template x-if="model === ''">
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="{{ config('x-form.icon_size') }} shrink-0 @if($hasLoading) not-in-data-loading:block hidden @endif"
+                    >
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </template>
+            </button>
+        </div>
 
         {{-- Search input is outside dropdown --}}
         @if($searchable && !$inline)
@@ -279,11 +292,11 @@
             >
                 {{-- Search is inside dropdown --}}
                 @if($searchable && $inline)
-                    <div class="m-0 sticky top-0 bg-white/95 dark:bg-zinc-900/95 border-b {{ config('x-form.dropdown.search.border') }}">
+                    <div class="p-2 sticky top-0 bg-white/95 dark:bg-zinc-900/95 border-b {{ config('x-form.dropdown.search.border') }}">
                         <input
                             x-ref="searchInput"
                             type="search"
-                            class="form-control opacity-90 rounded-none w-full px-3 py-2 text-sm bg-transparent outline-none"
+                            class="{{ config('x-form.dropdown.search.input') }}"
                             x-model="search"
                             @keyup.escape.stop="opened = false"
                             placeholder="search..."
