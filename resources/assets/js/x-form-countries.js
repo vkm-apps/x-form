@@ -152,8 +152,32 @@ const __xFormDisplayOverrides = {
     },
 };
 
+function getCountriesIndex() {
+    const raw = (typeof window !== 'undefined' && window.__xFormCountries) || [];
+    if (
+        typeof window !== 'undefined' &&
+        window.__xFormCountriesIndex &&
+        window.__xFormCountriesIndexSource === raw
+    ) {
+        return window.__xFormCountriesIndex;
+    }
+
+    const indexed = raw.map((c) => ({
+        ...c,
+        _search: `${c.name} ${c.iso} ${c.dial} ${String(c.dial || '').slice(1)}`.toLowerCase(),
+    }));
+
+    if (typeof window !== 'undefined') {
+        window.__xFormCountriesIndex = indexed;
+        window.__xFormCountriesIndexSource = raw;
+    }
+
+    return indexed;
+}
+
 window.xFormPhone = window.xFormPhone || function (config) {
     return {
+        uid: config.uuid || Math.random().toString(36).slice(2),
         international: Boolean(config.international),
         opened: false,
         search: '',
@@ -165,12 +189,16 @@ window.xFormPhone = window.xFormPhone || function (config) {
         model: config.model || null,
         isLive: Boolean(config.isLive),
         initialValue: config.initialValue ?? '',
+        commonIsos: Array.isArray(config.commonCountries) ? config.commonCountries : [],
+        activeIndex: -1,
+        dropdownStyle: '',
+        _onReposition: null,
         suggestion: null,
         ambiguousHint: false,
         rescuedBadge: '',
 
         get countries() {
-            return window.__xFormCountries || [];
+            return getCountriesIndex();
         },
 
         get dialAnchors() {
@@ -187,18 +215,25 @@ window.xFormPhone = window.xFormPhone || function (config) {
                 : '';
         },
 
+        get commonCountriesList() {
+            if (this.search.trim() !== '' || this.commonIsos.length === 0) {
+                return [];
+            }
+
+            const byIso = new Map(this.countries.map((c) => [c.iso, c]));
+            return this.commonIsos.map((iso) => byIso.get(iso)).filter(Boolean);
+        },
+
         get filteredCountries() {
             const q = this.search.trim().toLowerCase();
             if (!q) {
                 return this.countries;
             }
-            const qNoPlus = q.replace(/^\+/, '');
-            return this.countries.filter((c) =>
-                c.name.toLowerCase().includes(q) ||
-                c.iso.toLowerCase().includes(q) ||
-                c.dial.toLowerCase().includes(q) ||
-                (qNoPlus !== '' && c.dial.slice(1).includes(qNoPlus))
-            );
+            return this.countries.filter((c) => c._search.includes(q));
+        },
+
+        get navigableCountries() {
+            return [...this.commonCountriesList, ...this.filteredCountries];
         },
 
         get combinedValue() {
@@ -331,16 +366,120 @@ window.xFormPhone = window.xFormPhone || function (config) {
                 if (wireVal !== undefined && wireVal !== null && wireVal !== '') {
                     raw = wireVal;
                 }
+
+                if (typeof this.$wire.watch === 'function') {
+                    this.$wire.watch(this.model, (newVal) => {
+                        const incoming = newVal === undefined || newVal === null ? '' : String(newVal);
+                        if (incoming !== this.combinedValue) {
+                            this.applyRawValue(incoming);
+                        }
+                    });
+                }
             }
 
             this.applyRawValue(raw);
 
+            // Preload libphonenumber early so combinedValue & validation work across all instances
+            if (typeof window !== 'undefined') {
+                if (typeof window.requestIdleCallback === 'function') {
+                    window.requestIdleCallback(() => loadPhoneLib());
+                } else {
+                    setTimeout(() => loadPhoneLib(), 150);
+                }
+            }
+
+            this._onReposition = () => {
+                if (this.opened) {
+                    this.updateDropdownPosition();
+                }
+            };
+
+            this.$watch('search', () => {
+                this.activeIndex = this.navigableCountries.length > 0 ? 0 : -1;
+            });
+
             this.$watch('opened', (isOpen) => {
                 if (isOpen) {
+                    this.activeIndex = -1;
+                    this.updateDropdownPosition();
+                    window.addEventListener('scroll', this._onReposition, true);
+                    window.addEventListener('resize', this._onReposition);
                     this.$nextTick(() => this.$refs.searchInput?.focus());
                 } else {
+                    window.removeEventListener('scroll', this._onReposition, true);
+                    window.removeEventListener('resize', this._onReposition);
                     this.search = '';
+                    this.activeIndex = -1;
                 }
+            });
+        },
+
+        destroy() {
+            if (this._onReposition) {
+                window.removeEventListener('scroll', this._onReposition, true);
+                window.removeEventListener('resize', this._onReposition);
+            }
+        },
+
+        updateDropdownPosition() {
+            const anchor = this.$refs.phoneWrap || this.$refs.trigger;
+            if (!anchor) {
+                return;
+            }
+
+            const rect = anchor.getBoundingClientRect();
+            const spaceBelow = window.innerHeight - rect.bottom;
+            const maxH = 256;
+            const openAbove = spaceBelow < 200 && rect.top > spaceBelow;
+            const width = Math.max(rect.width, 280);
+            const left = Math.min(rect.left, Math.max(8, window.innerWidth - width - 8));
+
+            if (openAbove) {
+                const height = Math.min(maxH, Math.max(120, rect.top - 12));
+                this.dropdownStyle = `position:fixed;left:${left}px;bottom:${window.innerHeight - rect.top + 4}px;width:${width}px;max-height:${height}px;z-index:9999;`;
+            } else {
+                const height = Math.min(maxH, Math.max(120, spaceBelow - 12));
+                this.dropdownStyle = `position:fixed;left:${left}px;top:${rect.bottom + 4}px;width:${width}px;max-height:${height}px;z-index:9999;`;
+            }
+        },
+
+        handleOutsideClick(e) {
+            if (this.opened && this.$refs.dropdownPanel && this.$refs.dropdownPanel.contains(e.target)) {
+                return;
+            }
+            this.opened = false;
+        },
+
+        onSearchKeydown(e) {
+            const list = this.navigableCountries;
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (list.length > 0) {
+                    this.activeIndex = (this.activeIndex + 1) % list.length;
+                    this.scrollActiveOptionIntoView();
+                }
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (list.length > 0) {
+                    this.activeIndex = (this.activeIndex - 1 + list.length) % list.length;
+                    this.scrollActiveOptionIntoView();
+                }
+            } else if (e.key === 'Enter') {
+                if (this.activeIndex >= 0 && list[this.activeIndex]) {
+                    e.preventDefault();
+                    this.selectCountry(list[this.activeIndex]);
+                }
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                this.opened = false;
+                this.$nextTick(() => this.$refs.trigger?.focus());
+            }
+        },
+
+        scrollActiveOptionIntoView() {
+            this.$nextTick(() => {
+                const el = document.getElementById(`xf-phone-opt-${this.uid}-${this.activeIndex}`);
+                el?.scrollIntoView({ block: 'nearest' });
             });
         },
 
@@ -573,6 +712,17 @@ window.xFormPhone = window.xFormPhone || function (config) {
                 this.syncWire();
             }
             this.$nextTick(() => this.$refs.phoneInput?.focus());
+        },
+
+        validate(e) {
+            if (typeof this.$wire !== 'undefined' && this.model && typeof this.$wire.validateOnly === 'function') {
+                this.$wire.validateOnly(this.model);
+                return;
+            }
+
+            if (typeof window.validate === 'function') {
+                window.validate(e);
+            }
         },
 
         syncWire() {

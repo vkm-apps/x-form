@@ -27,7 +27,7 @@ To enjoy full compatibility, please install the VKM JS plugins bundle:
 - **AlpineJS**: `^3.0`
 - **Tailwind CSS**: `^4.0`
 - **PHP Phone Engine**: `giggsey/libphonenumber-for-php` *(installed automatically via Composer — powers `phone` validation, formatting, and `PhoneCast`)*
-- **Client Phone Formatting (npm peer)**: `libphonenumber-js` (`npm i libphonenumber-js` — required for `<x-form.phone>` client-side `AsYouType` formatting and on-blur rescue; no manual `import` needed in `app.js`, as it is lazy-loaded via `libphonenumber-js/min` on first focus)
+- **Client Phone Formatting (npm peer)**: `libphonenumber-js` (`npm i libphonenumber-js` — required for `<x-form.phone>` client-side `AsYouType` formatting and on-blur rescue; no manual `import` needed in `app.js`, as it is lazy-loaded via `libphonenumber-js/min` on idle/focus)
 - **VKM JS Plugins (npm)**: `@vkm-js/tooltip`, `@vkm-js/datepicker`, `@vkm-js/modal` *(install only the plugins used by your components)*
 
 ---
@@ -49,9 +49,17 @@ php artisan x-form:install
 > [!NOTE]
 > The install command can publish `config/x-form.php` (short `.xf-*` class hooks + behavioral settings), Blade views, and assets. Most visual customization can be done directly in CSS via `--xf-*` custom properties.
 
-### 1. Tailwind CSS & Asset Imports (`resources/css/app.css`)
+### 1. Install Frontend Dependencies (`npm`)
 
-Add the `@source` directives so Tailwind CSS 4 scans the package views and your config, and import the X-Form stylesheet (`.xf-*` component classes, `--xf-*` theme tokens, loading animations, CSS icons, and country/phone flag sprites) alongside any `vkm-js` plugin styles you use:
+Install only the optional packages your forms use (`libphonenumber-js` for `<x-form.phone>`, and `@vkm-js/*` plugins for tooltips, datepickers, and the file-URL modal):
+
+```bash
+npm i libphonenumber-js @vkm-js/tooltip @vkm-js/datepicker @vkm-js/modal
+```
+
+### 2. Tailwind CSS & Asset Imports (`resources/css/app.css`)
+
+Add the `@source` directives so Tailwind CSS 4 scans the package views and your config, and import the X-Form stylesheet (`.xf-*` component classes, `--xf-*` theme tokens, loading animations, CSS icons, and country/phone flag sprites) alongside any `vkm-js` plugin styles you use (kept separate from `x-form.css` so unused plugins aren't required):
 
 ```css
 /* Scan X-Form Blade views and published config */
@@ -62,12 +70,12 @@ Add the `@source` directives so Tailwind CSS 4 scans the package views and your 
 @import '../../vendor/vkm-apps/x-form/resources/assets/css/x-form.css';
 
 /* Required vkm-js styles (include the ones your forms use) */
-@import '../../node_modules/@vkm-js/tooltip/src/tooltip.css';       /* tooltip="..." */
+@import '../../node_modules/@vkm-js/tooltip/src/tooltip.css';       /* tooltip="..." / popover="..." */
 @import '../../node_modules/@vkm-js/datepicker/src/datepicker.css'; /* <x-form.date> */
 @import '../../node_modules/@vkm-js/modal/src/modal.css';           /* <x-form.file-url> */
 ```
 
-### 2. JavaScript & `vkm-js` Plugins (`resources/js/app.js`)
+### 3. JavaScript & `vkm-js` Plugins (`resources/js/app.js`)
 
 Register the required `vkm-js` AlpineJS plugins on `alpine:init`:
 
@@ -83,22 +91,20 @@ document.addEventListener('alpine:init', () => {
 });
 ```
 
-Also import the core `x-form.js` helper (powers the dynamic in-input loading overlay without adding idle DOM nodes), plus the optional countries script (`<x-form.country>` / `<x-form.phone>`) and lazy rich-text editor loader (`<x-form.editor>`):
+Also import `x-form.js` (single entry point that powers the dynamic loading overlays, countries/phone helpers, and lazy-loads the rich-text editor chunk only on pages with `<x-form.editor>`):
 
 ```js
 import '../../vendor/vkm-apps/x-form/resources/assets/js/x-form.js';
-import '../../vendor/vkm-apps/x-form/resources/assets/js/x-form-countries.js';
-import '../../vendor/vkm-apps/x-form/resources/assets/js/x-form-editor.js';
 ```
 
-And install `libphonenumber-js` in your app (no manual `import` in `resources/js/app.js` is required — `x-form-countries.js` lazy-loads `libphonenumber-js/min` automatically on the first focus of any `<x-form.phone>` field):
+And install `libphonenumber-js` in your app (no manual `import` in `resources/js/app.js` is required — `<x-form.phone>` lazy-loads `libphonenumber-js/min` automatically when mounted):
 
 ```bash
 npm i libphonenumber-js
 ```
 
 > [!IMPORTANT]
-> `<x-form.country>` and `<x-form.phone>` require the `x-form-countries.js` import above. `<x-form.phone>` additionally uses `libphonenumber-js` for client-side `AsYouType` formatting and on-blur rescue suggestions (degrading gracefully to plain sanitized input if unavailable).
+> `<x-form.country>`, `<x-form.phone>`, and `<x-form.editor>` require the `x-form.js` import above. `<x-form.phone>` additionally uses `libphonenumber-js` for client-side `AsYouType` formatting and on-blur rescue suggestions (degrading gracefully to plain sanitized input if unavailable).
 
 | `vkm-js` Plugin | Required By |
 |---|---|
@@ -124,6 +130,7 @@ Here is a summary of the available Blade components and their key features:
 | [`<x-form.password>`](#password) | Password entry | Interactive visibility toggle (eye/eye-off icon) |
 | [`<x-form.code>`](#code-and-two-factor-confirmation) | Verification & OTP codes | Auto-advance focus, paste distribution, configurable digits & groups |
 | [`<x-form.select>`](#select-and-dropdown) | Select dropdowns | Rich searchable dropdowns, grouped & HTML options, native select fallback |
+| [`<x-form.search>`](#async-search) | Async search combobox | Server-backed `SearchProvider` search, single/multi chips, link/action modes |
 | [`<x-form.country>`](#country-selector) | Country selector | 250 countries (249 ISO + `XK`), searchable by name/ISO, Tailwind-styled flags |
 | [`<x-flag>`](#standalone-flags) | Standalone flag | Single sprite, resize/shape with Tailwind classes (`w-6`, `rounded-full`, `square`) |
 | [`<x-form.phone>`](#phone-input) | International phone input | Dial-code picker, `AsYouType`, on-blur rescue, `libphonenumber` backend |
@@ -166,11 +173,12 @@ Add quick informational tips next to your labels automatically.
 Enables nesting icons, buttons, text badges, or custom HTML inside the input layout.
 - `<x-slot:prepend>`: Inserts content before the input field.
 - `<x-slot:append>`: Inserts content after the input field.
+- Use `.xf-prepend` and `.xf-append` on slot elements to inherit the main input border width, color, radius, and dark mode tokens automatically.
 
 ```blade
 <x-form.input model="price" label="Price" type="number">
-    <x-slot:prepend><span class="px-2 text-gray-500">$</span></x-slot:prepend>
-    <x-slot:append><span class="px-2 text-gray-500">USD</span></x-slot:append>
+    <x-slot:prepend><span class="xf-prepend">$</span></x-slot:prepend>
+    <x-slot:append><span class="xf-append">USD</span></x-slot:append>
 </x-form.input>
 ```
 
@@ -225,6 +233,7 @@ A fully customizable input field with automated label generation, validation hig
 | `popover` | `string\|null` | `null` | Rich HTML popover content. |
 | `group` | `string\|bool` | `false` | Flex sizing wrapper. Values: `'sm'`, `'lg'`, `'xl'`, or `false`. |
 | `validate` | `string\|bool` | `false` | Client-side validation trigger. Values: `'blur'`, `true` (keyup), or `false`. |
+| `international` | `bool` | `false` | Format using international grouping without a leading national trunk prefix. |
 | `border` | `bool` | `true` | Show input border. |
 | `invalid` | `bool` | `false` | Manually force the input to show validation error styling. |
 
@@ -408,12 +417,101 @@ public function statusList(): array
 
 ---
 
+## Async Search
+
+Server-backed async combobox powered by `Route::xFormSearch()` (`POST /x-form/search`) with signed encrypted tokens, client LRU caching, request cancellation, and keyboard navigation. Backed exclusively by dedicated `SearchProvider` classes so authorization, tenant query scoping, selected columns, and response mapping stay out of your Eloquent models.
+
+### 1. Register the search endpoint once (`routes/web.php`)
+
+```php
+Route::xFormSearch();
+```
+
+### 2. Generate a `SearchProvider`
+
+```bash
+php artisan make:search-provider CustomerSearch --model=Customer
+```
+
+This creates `app/Search/CustomerSearch.php`:
+
+```php
+<?php
+
+namespace App\Search;
+
+use App\Models\Customer;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use VkmApps\XForm\Search\SearchProvider;
+
+class CustomerSearch extends SearchProvider
+{
+    public function authorize(Request $request): bool
+    {
+        return $request->user() !== null;
+    }
+
+    public function query(Request $request, array $context = []): Builder
+    {
+        return Customer::query()->where('is_active', true);
+    }
+
+    public function searchable(): array
+    {
+        return ['id:exact', 'name', 'email:contains'];
+    }
+
+    // Only these columns are loaded. Keep in sync with map().
+    public function select(): ?array
+    {
+        return ['id', 'name', 'email'];
+    }
+
+    public function map(Model $record): array
+    {
+        return [
+            'value' => $record->id,
+            'label' => (string) $record->name,
+            'sublabel' => $record->email,
+        ];
+    }
+}
+```
+
+Optional hooks on `SearchProvider`:
+- `searchUsing(Builder $query, string $term, array $context = []): ?Builder` — plug in Laravel Scout or full-text search (return `null` to fall back to the built-in multi-word matcher).
+- `public ?int $cacheTtl = 60;` — enable server-side caching scoped per user and context via `cacheKeyScope()`.
+
+### 3. Register an alias & render `<x-form.search>`
+
+In `config/x-form.php`:
+
+```php
+'search' => [
+    'providers' => [
+        'customers' => \App\Search\CustomerSearch::class,
+    ],
+],
+```
+
+In your Blade view:
+
+```blade
+<x-form.search provider="customers" model="customer_id" label="Customer" live />
+<x-form.search provider="customers" model="assignee_ids" label="Assignees" multiple />
+<x-form.search :provider="\App\Search\CustomerSearch::class" mode="links" navigate />
+```
+
+---
+
 ## Country Selector
 
 A dedicated country dropdown built on top of `<x-form.select>`, preloaded with all 249 ISO 3166-1 alpha-2 entries plus Kosovo (`XK`) and searchable by name or ISO code.
 
 > [!NOTE]
-> **Requirements:** Import `x-form-countries.js` in `resources/js/app.js` (required) and `x-form.css` in `resources/css/app.css` (required when using `flags`).
+> **Requirements:** Import `x-form.js` in `resources/js/app.js` (required) and `x-form.css` in `resources/css/app.css` (required when using `flags`).
 
 ```blade
 <x-form.country model="country" label="Country" />
@@ -491,8 +589,8 @@ An international phone number field combining a searchable country dial-code pic
 
 > [!NOTE]
 > **Requirements:**
-> - Import `x-form-countries.js` in `resources/js/app.js` (required) and `x-form.css` in `resources/css/app.css` (required when using `flags`).
-> - Install `npm i libphonenumber-js` in your host app for client-side `AsYouType` formatting and on-blur rescue suggestions (**no manual `import` in `app.js` needed** — `libphonenumber-js/min` is lazy-loaded on first focus).
+> - Import `x-form.js` in `resources/js/app.js` (required) and `x-form.css` in `resources/css/app.css` (required when using `flags`).
+> - Install `npm i libphonenumber-js` in your host app for client-side `AsYouType` formatting and on-blur rescue suggestions (**no manual `import` in `app.js` needed** — `libphonenumber-js/min` is lazy-loaded automatically on idle/focus).
 > - Backend validation (`phone` rules) and formatting (`Phone` helper / `PhoneCast`) use `giggsey/libphonenumber-for-php`, which is installed automatically via Composer.
 
 ```blade
@@ -515,6 +613,7 @@ An international phone number field combining a searchable country dial-code pic
 | `popover` | `string\|null` | `null` | Popover content. |
 | `group` | `string\|bool\|null` | `false` | Sizing wrapper (`'sm'`, `'lg'`, `'xl'`, or `false`). |
 | `validate` | `string\|bool` | `false` | Client-side validation trigger (`'blur'`, `true`, or `false`). |
+| `international` | `bool` | `false` | Format using international grouping without a leading national trunk prefix. |
 | `border` | `bool` | `true` | Show input border. |
 | `invalid` | `bool` | `false` | Manually force validation error styling. |
 
@@ -927,6 +1026,7 @@ The `x-form.file-url` component combines a standard input field with the package
 | `tooltip` | `string\|null` | `null` | Tooltip info text. |
 | `popover` | `string\|null` | `null` | Popover content. |
 | `validate` | `string\|bool` | `false` | Real-time validation trigger (`'blur'`, `true`, or `false`). |
+| `international` | `bool` | `false` | Format using international grouping without a leading national trunk prefix. |
 | `border` | `bool` | `true` | Show input border. |
 
 ---
@@ -965,37 +1065,41 @@ php artisan vendor:publish --tag=x-form:views
 The view files will be copied to `resources/views/vendor/x-form/`, allowing you to modify them without losing package update capabilities.
 
 ### Custom Styling via CSS Variables & `config/x-form.php`
-All X-Form components use lightweight `.xf-*` CSS classes defined inside `@layer components` in `x-form.css`, configured via CSS custom properties (`--xf-*`) and short class hooks in `config/x-form.php`.
+All X-Form components use lightweight `.xf-*` CSS classes defined inside `@layer components` in `x-form.css`, configured via a 2-tier CSS custom property (`--xf-*`) system and short class hooks in `config/x-form.php`.
 
 > [!TIP]
-> **One change, every form updated:** Override any `--xf-*` token in your `resources/css/app.css` to restyle every form globally (or scope overrides to a wrapper class like `.compact-form`), or append Tailwind utilities directly to any key in `config/x-form.php`.
+> **Two tiers, zero hassle:** Override a global **Tier 1** token (e.g. `--xf-border-color`, `--xf-radius`, `--xf-accent`) in `resources/css/app.css` to restyle every field at once, or override a **Tier 2** component token (e.g. `--xf-input-border`, `--xf-dropdown-radius`) to target a single control type. Dark mode automatically follows `.dark`, `[data-theme="dark"]`, and OS `prefers-color-scheme: dark` regardless of CSS import order.
 
 #### 1. Override CSS Tokens in `resources/css/app.css`
 
 ```css
-/* Global overrides */
+/* Tier 1 global overrides (light mode & layout) */
 :root {
     --xf-padding-x: 0.75rem;
     --xf-padding-y: 0.5rem;
     --xf-border-width: 2px;
     --xf-radius: 0.5rem;
-    --xf-text-size: 0.875rem;
+    --xf-border-color: rgb(0 0 0 / 0.35);
     --xf-accent: #10b981;
     --xf-accent-ring: rgb(16 185 129 / 0.3);
 
-    /* Loading ring & Counter-Flow Prism beams */
+    /* Loading border animation & magnetic ring */
     --xf-loading-speed: 1.6s;
     --xf-loading-primary: #6366f1;
     --xf-loading-secondary: #a5b4fc;
     --xf-loading-highlight: #ffffff;
 }
 
-/* Dark mode overrides (follows your app's dark variant) */
-@variant dark {
-    :root {
-        --xf-border-color: rgb(255 255 255 / 0.4);
-        --xf-accent: #34d399;
-    }
+/* Dark mode overrides (automatically matches .dark, [data-theme="dark"], and OS preference) */
+.dark {
+    --xf-border-color: rgb(255 255 255 / 0.4);
+    --xf-accent: #34d399;
+}
+
+/* Optional Tier 2 component-level override */
+:root {
+    --xf-phone-radius: 9999px;
+    --xf-textarea-border: #94a3b8;
 }
 
 /* Scoped overrides (e.g. dense tables or modals) */
@@ -1006,7 +1110,34 @@ All X-Form components use lightweight `.xf-*` CSS classes defined inside `@layer
 }
 ```
 
-#### Complete `--xf-*` Token Reference
+> [!NOTE]
+> If you override color tokens such as `--xf-border-color` on `:root` in `app.css`, pair them with a `.dark { ... }` block so light-mode `:root` values do not override X-Form's built-in `.dark` tokens at equal specificity.
+
+#### Loading Animations Config (`config/x-form.php`)
+
+X-Form scopes its loading overlays strictly to `data-xf-loading`, so Livewire's global `data-loading` attribute on non-X-Form elements never triggers border animations.
+
+```php
+'loading' => [
+    'enabled' => true,
+    'style' => 'beam', // 'beam' (single comet) | 'prism' (counter-flow beams) | 'aurora' (glowing ribbon)
+],
+```
+
+#### Tier 2 Component Tokens (all fall back to Tier 1)
+
+| Component | Available Tier 2 Tokens |
+| :--- | :--- |
+| Input (`.xf-input`) | `--xf-input-bg`, `--xf-input-border`, `--xf-input-border-width`, `--xf-input-border-hover`, `--xf-input-radius`, `--xf-input-text`, `--xf-input-text-size`, `--xf-input-padding-x`, `--xf-input-padding-y`, `--xf-input-accent`, `--xf-input-ring` |
+| Textarea (`.xf-textarea`) | `--xf-textarea-bg`, `--xf-textarea-border`, `--xf-textarea-border-width`, `--xf-textarea-border-hover`, `--xf-textarea-radius`, `--xf-textarea-text`, `--xf-textarea-text-size`, `--xf-textarea-padding-x`, `--xf-textarea-padding-y`, `--xf-textarea-accent`, `--xf-textarea-ring` |
+| Dropdown / Select | `--xf-dropdown-bg`, `--xf-dropdown-surface`, `--xf-dropdown-border`, `--xf-dropdown-menu-border`, `--xf-dropdown-border-width`, `--xf-dropdown-border-hover`, `--xf-dropdown-radius`, `--xf-dropdown-text`, `--xf-dropdown-text-size`, `--xf-dropdown-padding-x`, `--xf-dropdown-padding-y`, `--xf-dropdown-accent`, `--xf-dropdown-ring` |
+| Phone | `--xf-phone-bg`, `--xf-phone-border`, `--xf-phone-border-width`, `--xf-phone-border-hover`, `--xf-phone-radius`, `--xf-phone-text`, `--xf-phone-padding-x`, `--xf-phone-padding-y`, `--xf-phone-accent`, `--xf-phone-ring` |
+| Code / OTP | `--xf-code-bg`, `--xf-code-border`, `--xf-code-border-width`, `--xf-code-border-hover`, `--xf-code-radius`, `--xf-code-text` |
+| Checkbox & Radio | `--xf-checkbox-bg`, `--xf-checkbox-border`, `--xf-checkbox-radius`, `--xf-radio-border` |
+| Upload | `--xf-upload-bg`, `--xf-upload-border`, `--xf-upload-border-width`, `--xf-upload-border-hover`, `--xf-upload-radius`, `--xf-upload-text` |
+| Search | `--xf-search-chip-bg`, `--xf-search-text` |
+
+#### Complete `--xf-*` Tier 1 Token Reference
 
 ##### Sizing & Layout
 | Variable | Default | Purpose |

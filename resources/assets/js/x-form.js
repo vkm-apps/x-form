@@ -1,14 +1,18 @@
+import './x-form-countries.js';
+import './x-form-editor.js';
+
 /**
  * X-Form core client helper.
  *
- * Dynamically injects Counter-Flow Prism loading overlays into elements only
- * while [data-loading] is active, avoiding idle loading DOM nodes on forms
- * with many fields.
+ * Dynamically injects loading overlays into X-Form elements only while
+ * [data-xf-loading] is active, avoiding idle loading DOM nodes on forms
+ * and isolating X-Form from Livewire's global [data-loading] attribute.
  */
 
 (() => {
-    const ATTR = 'data-loading';
+    const ATTR = 'data-xf-loading';
     const MARKER = 'data-xf-loading-el';
+    const STYLE_ATTR = 'data-xf-loading-style';
 
     const createSpan = (className) => {
         const el = document.createElement('span');
@@ -18,19 +22,49 @@
         return el;
     };
 
-    const mountIntoTarget = (container) => {
-        if (container.querySelector(`:scope > [${MARKER}]`)) {
-            return;
-        }
-        container.appendChild(createSpan('xf-loading-beam'));
+    const resolveStyle = (el) => {
+        const style = el.getAttribute(STYLE_ATTR)
+            || el.closest(`[${STYLE_ATTR}]`)?.getAttribute(STYLE_ATTR)
+            || 'beam';
+
+        return style === 'prism' || style === 'aurora' ? style : 'beam';
     };
 
-    const mountDefault = (container) => {
+    const appendBorderOverlays = (parent, style) => {
+        if (style === 'beam') {
+            parent.appendChild(createSpan('xf-loading-beam-single'));
+            return;
+        }
+
+        if (style === 'aurora') {
+            parent.appendChild(createSpan('xf-loading-aurora'));
+            return;
+        }
+
+        parent.appendChild(createSpan('xf-loading-beam'));
+        parent.appendChild(createSpan('xf-loading-beam-reverse'));
+    };
+
+    const mountIntoTarget = (container, style) => {
         if (container.querySelector(`:scope > [${MARKER}]`)) {
             return;
         }
 
-        const posClass = container.getAttribute('data-loading-pos') === 'top'
+        if (style === 'beam') {
+            container.appendChild(createSpan('xf-loading-beam-single'));
+        } else if (style === 'aurora') {
+            container.appendChild(createSpan('xf-loading-aurora'));
+        } else {
+            container.appendChild(createSpan('xf-loading-beam'));
+        }
+    };
+
+    const mountDefault = (container, style) => {
+        if (container.querySelector(`:scope > [${MARKER}]`)) {
+            return;
+        }
+
+        const posClass = container.getAttribute('data-xf-loading-pos') === 'top'
             ? 'top-2.5'
             : 'inset-y-0';
 
@@ -38,8 +72,7 @@
         ringWrap.appendChild(createSpan('xf-loading-ring'));
 
         const frag = document.createDocumentFragment();
-        frag.appendChild(createSpan('xf-loading-beam'));
-        frag.appendChild(createSpan('xf-loading-beam-reverse'));
+        appendBorderOverlays(frag, style);
         frag.appendChild(ringWrap);
 
         container.appendChild(frag);
@@ -54,13 +87,14 @@
             return;
         }
 
-        const targetSelector = el.getAttribute('data-loading-target');
+        const targetSelector = el.getAttribute('data-xf-loading-target');
         const active = el.hasAttribute(ATTR);
+        const style = resolveStyle(el);
 
         if (targetSelector) {
             el.querySelectorAll(targetSelector).forEach((target) => {
                 if (active) {
-                    mountIntoTarget(target);
+                    mountIntoTarget(target, style);
                 } else {
                     unmountFrom(target);
                 }
@@ -69,7 +103,7 @@
         }
 
         if (active) {
-            mountDefault(el);
+            mountDefault(el, style);
         } else {
             unmountFrom(el);
         }

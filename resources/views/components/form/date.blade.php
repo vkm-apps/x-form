@@ -14,12 +14,12 @@
 
     @php
         $hasModifier = $component->hasModifier($attributes);
-        $hasLoading = $hasModifier && $model;
+        $hasLoading = $component->loadingEnabled() && $hasModifier && $model;
         $liveModifier = $hasModifier ? '.live' : '';
         $timeModifier = ($time || $attributes->has('time')) ? '.time' : '';
         $monthModifier = ($month || $attributes->has('month')) ? '.month' : '';
         $localeModifier = $locale !== 'en' ? '.' . $locale : '';
-        $inputClass = trim(config('x-form.input') . ($hasLoading ? ' in-data-loading:pr-9' : '') . ($errors->has($rule) ? ' ' . config('x-form.invalid', '') : ''));
+        $inputClass = trim(config('x-form.input') . ($hasLoading ? ' in-data-xf-loading:pr-9' : '') . ($errors->has($rule) ? ' ' . config('x-form.invalid', '') : ''));
     @endphp
 
     @if (!$range)
@@ -30,8 +30,9 @@
             <div
                 class="relative w-full rounded-lg"
                 @if($hasLoading)
-                    wire:loading.attr="data-loading"
+                    wire:loading.attr="data-xf-loading"
                     wire:target="{{ $model }}"
+                    data-xf-loading-style="{{ $component->loadingStyle() }}"
                 @endif
             >
                 <input
@@ -64,8 +65,9 @@
                 <div
                     class="relative flex-1 rounded-lg"
                     @if($hasLoading)
-                        wire:loading.attr="data-loading"
+                        wire:loading.attr="data-xf-loading"
                         wire:target="{{ $model }}"
+                        data-xf-loading-style="{{ $component->loadingStyle() }}"
                     @endif
                 >
                     <input
@@ -80,8 +82,9 @@
                 <div
                     class="relative flex-1 rounded-lg"
                     @if($hasLoading)
-                        wire:loading.attr="data-loading"
+                        wire:loading.attr="data-xf-loading"
                         wire:target="{{ $model }}"
+                        data-xf-loading-style="{{ $component->loadingStyle() }}"
                     @endif
                 >
                     <input

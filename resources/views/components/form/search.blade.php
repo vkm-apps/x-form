@@ -150,6 +150,9 @@
                     this.abortPending();
                     this._abortController = new AbortController();
                     this.loading = true;
+                    if (!append) {
+                        this.open = true;
+                    }
 
                     try {
                         const res = await fetch(config.endpoint, {
@@ -427,9 +430,15 @@
     @endif
 
     {{-- Input wrapper with magnetic loading ring/beam --}}
+    @php
+        $hasLoading = $component->loadingEnabled();
+    @endphp
     <div
         class="relative w-full rounded-lg"
-        :data-loading="loading ? '' : null"
+        @if ($hasLoading)
+            :data-xf-loading="loading ? '' : null"
+            data-xf-loading-style="{{ $component->loadingStyle() }}"
+        @endif
     >
         <input
             x-ref="input"
@@ -440,8 +449,7 @@
             {{
                 $component->cleanAttributes($attributes)
                     ->except([
-                        'provider', 'search-model', 'searchModel', 'searches-for', 'searchesFor',
-                        'mode', 'multiple', 'results', 'limit', 'debounce', 'min', 'value',
+                        'provider', 'mode', 'multiple', 'results', 'limit', 'debounce', 'min', 'value',
                         'display-value', 'displayValue', 'display-values', 'displayValues',
                         'context', 'endpoint', 'navigate', 'wire:model', 'wire:model.live',
                     ])
@@ -462,6 +470,7 @@
             }}
             :aria-expanded="open.toString()"
             :aria-activedescendant="activeIndex >= 0 ? `option-{{ $uuid }}-${activeIndex}` : null"
+            :aria-busy="loading.toString()"
             @if ($errors->has($rule))
                 aria-invalid="true"
                 aria-describedby="error-{{ $uuid }}"
@@ -476,7 +485,7 @@
                 x-cloak
                 @click="clearSelection()"
                 aria-label="Clear selection"
-                class="absolute inset-y-0 right-2.5 flex items-center text-black/40 hover:text-black/75 dark:text-white/40 dark:hover:text-white/80 cursor-pointer transition"
+                class="xf-search-clear"
             >
                 <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                     <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
@@ -495,14 +504,29 @@
         x-transition.opacity.duration.150ms
         id="listbox-{{ $uuid }}"
         role="listbox"
+        :aria-busy="loading.toString()"
         class="{{ config('x-form.dropdown.background') }} mt-1 max-h-72"
     >
-        {{-- Optional loading slot --}}
-        @if (isset($loadingSlot))
-            <div x-show="loading && items.length === 0">
+        {{-- Loading skeleton --}}
+        <div x-show="loading && items.length === 0">
+            @if (isset($loadingSlot))
                 {{ $loadingSlot }}
-            </div>
-        @endif
+            @else
+                <div class="px-4 py-2.5 space-y-2.5" aria-hidden="true">
+                    <div class="space-y-1.5">
+                        <div class="xf-search-skeleton w-2/3"></div>
+                        <div class="xf-search-skeleton w-1/2 opacity-60"></div>
+                    </div>
+                    <div class="space-y-1.5">
+                        <div class="xf-search-skeleton w-3/4"></div>
+                        <div class="xf-search-skeleton w-2/5 opacity-60"></div>
+                    </div>
+                    <div class="space-y-1.5">
+                        <div class="xf-search-skeleton w-1/2"></div>
+                    </div>
+                </div>
+            @endif
+        </div>
 
         {{-- Empty state --}}
         <div x-show="!loading && items.length === 0" class="{{ config('x-form.search.empty') }}">
@@ -522,7 +546,7 @@
                 @mouseenter="activeIndex = index"
                 @click="selectItem(item)"
                 :class="{
-                    'bg-black/5 dark:bg-white/10': activeIndex === index,
+                    'xf-search-item-active': activeIndex === index,
                     'disabled': isSelected(item)
                 }"
                 class="{{ config('x-form.dropdown.item') }} flex-col items-start! gap-0.5!"
@@ -533,7 +557,7 @@
                     <span class="font-medium leading-tight" x-text="item.label"></span>
                     <span
                         x-show="item.sublabel"
-                        class="text-xs text-black/55 dark:text-white/55 leading-tight"
+                        class="xf-search-sublabel leading-tight"
                         x-text="item.sublabel"
                     ></span>
                 @endif
@@ -564,13 +588,13 @@
                         type="button"
                         @click="goToPage(currentPage - 1)"
                         :disabled="currentPage <= 1 || loading"
-                        class="px-2 py-0.5 rounded border border-black/15 dark:border-white/20 disabled:opacity-40 cursor-pointer"
+                        class="xf-search-page-btn"
                     >Prev</button>
                     <button
                         type="button"
                         @click="goToPage(currentPage + 1)"
                         :disabled="currentPage >= lastPage || loading"
-                        class="px-2 py-0.5 rounded border border-black/15 dark:border-white/20 disabled:opacity-40 cursor-pointer"
+                        class="xf-search-page-btn"
                     >Next</button>
                 </div>
             </div>

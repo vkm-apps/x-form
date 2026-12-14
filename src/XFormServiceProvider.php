@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
+use VkmApps\XForm\Console\Commands\MakeSearchProviderCommand;
 use VkmApps\XForm\Console\Commands\XFormAutoInstaller;
 use VkmApps\XForm\Console\Commands\XFormUpdater;
 use VkmApps\XForm\Http\Controllers\SearchController;
@@ -26,6 +27,7 @@ use VkmApps\XForm\View\Components\Form\Editor;
 use VkmApps\XForm\View\Components\Form\EditorModal;
 use VkmApps\XForm\View\Components\Form\File;
 use VkmApps\XForm\View\Components\Form\FileUrl;
+use VkmApps\XForm\View\Components\Form\FormElement;
 use VkmApps\XForm\View\Components\Form\Input;
 use VkmApps\XForm\View\Components\Form\Label;
 use VkmApps\XForm\View\Components\Form\Money;
@@ -54,6 +56,8 @@ class XFormServiceProvider extends ServiceProvider
             Livewire::listen('mount', $resolveFileManager);
             Livewire::listen('hydrate', $resolveFileManager);
             Livewire::listen('render', static function ($component): void {
+                FormElement::resetUsedUuids();
+
                 if (is_object($component) && ! $component instanceof FileManager) {
                     $context = app(FileManagerContext::class);
                     $context->resetRenderedDisks();
@@ -61,6 +65,8 @@ class XFormServiceProvider extends ServiceProvider
                 }
             });
         }
+
+        $this->app->terminating(static fn () => FormElement::resetUsedUuids());
 
         // Publish config file
         $this->publishes([__DIR__ . '/../config/x-form.php' => $this->getConfigPath()], 'x-form:config');
@@ -109,6 +115,7 @@ class XFormServiceProvider extends ServiceProvider
         // Register console commands
         if ($this->app->runningInConsole()) {
             $this->commands([
+                MakeSearchProviderCommand::class,
                 XFormAutoInstaller::class,
                 XFormUpdater::class,
             ]);

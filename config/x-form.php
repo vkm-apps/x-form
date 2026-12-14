@@ -21,6 +21,7 @@ return [
     'phone' => [
         'default_country' => null,
         'format' => 'international',
+        'common_countries' => ['US', 'GB', 'DE', 'FR', 'GR'],
         'trigger' => 'xf-phone-trigger',
         'input' => 'xf-phone-input',
     ],
@@ -35,6 +36,12 @@ return [
     'icon_size' => 'size-4',
     'required' => 'xf-required',
     'info_trigger' => 'xf-info-trigger',
+
+    // Loading border & spinner indicator on live-wired fields
+    'loading' => [
+        'enabled' => true,
+        'style' => 'beam', // 'beam' | 'prism' | 'aurora'
+    ],
 
     // Added to any text-like field when validation fails
     'invalid' => 'xf-invalid',
@@ -100,7 +107,7 @@ return [
             'label' => 'xf-checkbox-group-label',
         ],
         'title' => 'xf-checkbox-title',
-        'icon' => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 stroke-black/80 dark:stroke-white/70 transition"><path d="M20 6 9 17l-5-5"/></svg>',
+        'icon' => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 stroke-current transition"><path d="M20 6 9 17l-5-5"/></svg>',
     ],
 
     'upload' => [
@@ -114,7 +121,7 @@ return [
             'dragging' => 'xf-upload-dropzone-dragging',
             'title' => 'xf-upload-dropzone-title',
             'subtitle' => 'xf-upload-dropzone-subtitle',
-            'icon' => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-8 stroke-black/70 dark:stroke-white/75"><path d="M12 13v8"/><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="m8 17 4-4 4 4"/></svg>',
+            'icon' => '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-8 stroke-current"><path d="M12 13v8"/><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="m8 17 4-4 4 4"/></svg>',
         ],
         'grid' => 'xf-upload-grid',
         'card' => 'xf-upload-card',
@@ -147,6 +154,8 @@ return [
         'limit' => 10,
         'token_ttl' => 43200,
         'cache_max_entries' => 100,
+        // Map short aliases to SearchProvider classes, e.g. 'customers' => \App\Search\CustomerSearch::class,
+        'providers' => [],
         'chip' => 'xf-search-chip',
         'chip_remove' => 'xf-search-chip-remove',
         'hint' => 'xf-search-hint',

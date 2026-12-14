@@ -43,14 +43,15 @@
         />
 
         @php
-            $hasLoading = $isLive && $model;
+            $hasLoading = $component->loadingEnabled() && $isLive && $model;
         @endphp
 
         <div
             class="relative w-full rounded-lg"
             @if($hasLoading)
-                wire:loading.attr="data-loading"
+                wire:loading.attr="data-xf-loading"
                 wire:target="{{ $model }}"
+                data-xf-loading-style="{{ $component->loadingStyle() }}"
             @endif
         >
             <button
@@ -61,7 +62,7 @@
                     $component->cleanAttributes($attributes)
                         ->class([
                             config('x-form.dropdown.input'),
-                            'in-data-loading:pr-9' => $hasLoading,
+                            'in-data-xf-loading:pr-9' => $hasLoading,
                             config('x-form.invalid') => $errors->has($rule),
                         ])->merge([
                             'id' => 'btn_' . $uuid,
@@ -101,7 +102,7 @@
                         stroke-width="2"
                         stroke-linecap="round"
                         stroke-linejoin="round"
-                        class="{{ config('x-form.icon_size') }} @if($hasLoading) not-in-data-loading:block hidden @endif"
+                        class="{{ config('x-form.icon_size') }} @if($hasLoading) not-in-data-xf-loading:block hidden @endif"
                         @click.stop="clearItem()"
                     >
                         <path d="M18 6 6 18" />
@@ -118,7 +119,7 @@
                         stroke-width="2"
                         stroke-linecap="round"
                         stroke-linejoin="round"
-                        class="{{ config('x-form.icon_size') }} @if($hasLoading) not-in-data-loading:block hidden @endif"
+                        class="{{ config('x-form.icon_size') }} @if($hasLoading) not-in-data-xf-loading:block hidden @endif"
                     >
                         <path d="m6 9 6 6 6-6" />
                     </svg>
@@ -134,7 +135,7 @@
                 role="listbox"
             >
                 @if($searchable)
-                    <div class="p-2 sticky top-0 bg-white/95 dark:bg-zinc-900/95 border-b {{ config('x-form.dropdown.search.border') }}">
+                    <div class="xf-dropdown-search-header {{ config('x-form.dropdown.search.border') }}">
                         <input
                             x-ref="searchInput"
                             type="search"

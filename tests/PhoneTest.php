@@ -3,7 +3,10 @@
 namespace VkmApps\XForm\Tests;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\ViewErrorBag;
 use VkmApps\XForm\Casts\PhoneCast;
 use VkmApps\XForm\Enums\Country;
 use VkmApps\XForm\Support\Phone;
@@ -89,5 +92,30 @@ class PhoneTest extends TestCase
         $ambiguousValidator = Validator::make(['p' => '18005550199'], ['p' => 'phone:GR']);
         $this->assertTrue($ambiguousValidator->fails());
         $this->assertStringContainsString('Check the p number or add a country code', $ambiguousValidator->errors()->first('p'));
+    }
+
+    public function test_multiple_phone_instances_and_array_models_render_unique_ids_and_instance_validation(): void
+    {
+        View::share('errors', new ViewErrorBag());
+
+        $html = Blade::render('
+            <x-form.phone model="contacts.0.phone" label="Primary" validate live />
+            <x-form.phone model="contacts.1.phone" label="Secondary" validate="blur" live />
+            <x-form.phone name="phones[]" label="Extra 1" validate />
+            <x-form.phone name="phones[]" label="Extra 2" validate />
+        ');
+
+        preg_match_all('/id="([^"]+)_input"/', $html, $inputIds);
+        $this->assertCount(4, $inputIds[1]);
+        $this->assertCount(4, array_unique($inputIds[1]));
+
+        preg_match_all('/wire:key="([^"]+_container)"/', $html, $containerKeys);
+        $this->assertCount(4, $containerKeys[1]);
+        $this->assertCount(4, array_unique($containerKeys[1]));
+
+        $this->assertStringContainsString('@keyup="validate($event)"', $html);
+        $this->assertStringContainsString('onBlur(); validate($event)', $html);
+        $this->assertStringContainsString('x-teleport="body"', $html);
+        $this->assertStringContainsString('commonCountries:', $html);
     }
 }

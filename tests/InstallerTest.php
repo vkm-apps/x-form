@@ -63,8 +63,8 @@ class InstallerTest extends TestCase
         $this->assertLessThan(strpos($css, '@theme'), strpos($css, 'x-form.css'));
 
         $this->assertStringContainsString("import '../../vendor/vkm-apps/x-form/resources/assets/js/x-form.js';", $js);
-        $this->assertStringContainsString("import '../../vendor/vkm-apps/x-form/resources/assets/js/x-form-countries.js';", $js);
-        $this->assertStringContainsString("import '../../vendor/vkm-apps/x-form/resources/assets/js/x-form-editor.js';", $js);
+        $this->assertStringNotContainsString('x-form-countries.js', $js);
+        $this->assertStringNotContainsString('x-form-editor.js', $js);
 
         // Running a second time must not duplicate any lines
         $this->artisan('x-form:install', ['--imports' => true])
@@ -72,8 +72,6 @@ class InstallerTest extends TestCase
 
         $this->assertSame(1, substr_count(File::get($this->cssPath), 'x-form.css'));
         $this->assertSame(1, substr_count(File::get($this->jsPath), 'x-form.js'));
-        $this->assertSame(1, substr_count(File::get($this->jsPath), 'x-form-countries.js'));
-        $this->assertSame(1, substr_count(File::get($this->jsPath), 'x-form-editor.js'));
     }
 
     public function test_update_command_syncs_imports_and_backs_up_legacy_config_with_force(): void

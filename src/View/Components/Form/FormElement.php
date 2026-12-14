@@ -18,6 +18,14 @@ abstract class FormElement extends Component
     public ?string $prepend = null;
     public ?string $append = null;
 
+    /** @var array<string, int> */
+    protected static array $usedUuids = [];
+
+    public static function resetUsedUuids(): void
+    {
+        self::$usedUuids = [];
+    }
+
     public function __construct()
     {
         $this->component = $this;
@@ -28,9 +36,16 @@ abstract class FormElement extends Component
             $this->modifier = '.' . ltrim($this->modifier, '.');
         }
 
-        $this->uuid ??= ($this->model || $this->name)
-            ? md5(($this->model ?? '') . '_' . ($this->name ?? ''))
-            : md5(uniqid('xf_', true));
+        if ($this->uuid === null) {
+            $baseUuid = ($this->model || $this->name)
+                ? md5(($this->model ?? '') . '_' . ($this->name ?? ''))
+                : md5(uniqid('xf_', true));
+
+            $count = (self::$usedUuids[$baseUuid] ?? 0) + 1;
+            self::$usedUuids[$baseUuid] = $count;
+
+            $this->uuid = $count === 1 ? $baseUuid : "{$baseUuid}_{$count}";
+        }
     }
 
     /**
@@ -132,6 +147,24 @@ abstract class FormElement extends Component
     public function cleanAttributes(\Illuminate\View\ComponentAttributeBag $attributes): \Illuminate\View\ComponentAttributeBag
     {
         return $attributes->whereDoesntStartWith('live')->except(['change', 'blur']);
+    }
+
+    /**
+     * Whether x-form's loading overlay is enabled globally.
+     */
+    public function loadingEnabled(): bool
+    {
+        return (bool) config('x-form.loading.enabled', true);
+    }
+
+    /**
+     * Resolve the configured loading border animation style.
+     */
+    public function loadingStyle(): string
+    {
+        $style = strtolower((string) config('x-form.loading.style', 'beam'));
+
+        return in_array($style, ['prism', 'beam', 'aurora'], true) ? $style : 'beam';
     }
 
     /**

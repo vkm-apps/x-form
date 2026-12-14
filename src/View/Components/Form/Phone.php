@@ -20,6 +20,9 @@ class Phone extends FormElement
 
     public ?string $examplePlaceholder = null;
 
+    /** @var array<int, string> */
+    public array $commonCountries = [];
+
     public function __construct(
         public ?string $label = null,
         public ?string $model = null,
@@ -48,6 +51,11 @@ class Phone extends FormElement
         $this->resolvedValue = $this->value !== null ? (string) $this->value : null;
         $this->examplePlaceholder = $this->placeholder ?? PhoneHelper::exampleNumber($iso);
         $this->flagStyle = $this->resolveFlagStyle($this->flags);
+
+        $configuredCommon = config('x-form.phone.common_countries', ['US', 'GB', 'DE', 'FR', 'GR']);
+        $this->commonCountries = is_array($configuredCommon)
+            ? array_values(array_filter(array_map(static fn ($c) => strtoupper(trim((string) $c)), $configuredCommon)))
+            : [];
     }
 
     public function render(): View|Closure|string

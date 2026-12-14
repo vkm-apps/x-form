@@ -14,7 +14,7 @@
     $hasPrepend = isset($prepend) && $prepend->isNotEmpty();
     $hasAppend = isset($append) && $append->isNotEmpty();
     $hasGroup = $group || $hasPrepend || $hasAppend;
-    $hasLoading = $component->hasModifier($attributes) && $model;
+    $hasLoading = $component->loadingEnabled() && $component->hasModifier($attributes) && $model;
 @endphp
 
 @if ($hasGroup)
@@ -38,8 +38,9 @@
                 'rounded-r-none!' => $hasAppend,
             ])
             @if($hasLoading)
-                wire:loading.attr="data-loading"
+                wire:loading.attr="data-xf-loading"
                 wire:target="{{ $model }}"
+                data-xf-loading-style="{{ $component->loadingStyle() }}"
             @endif
         >
             <input
@@ -49,7 +50,7 @@
                             config('x-form.input'),
                             'rounded-l-none!' => $hasPrepend,
                             'rounded-r-none!' => $hasAppend,
-                            'in-data-loading:pr-9' => $hasLoading,
+                            'in-data-xf-loading:pr-9' => $hasLoading,
                             config('x-form.invalid') => $errors->has($rule),
                         ])
                         ->merge([

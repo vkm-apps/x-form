@@ -7,20 +7,14 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Route;
 use InvalidArgumentException;
-use VkmApps\XForm\Search\ModelSearchProvider;
 use VkmApps\XForm\Search\SearchManager;
 
 class Search extends FormElement
 {
-    /** @var array<int, string> */
-    public array $parsedColumns = [];
-
     public function __construct(
         public ?string $label = null,
         public ?string $model = null,
         public ?string $provider = null,
-        public ?string $searchModel = null,
-        public string|array|null $searchesFor = null,
         public string $mode = 'select',
         public bool $multiple = false,
         public string $results = 'limit',
@@ -56,8 +50,6 @@ class Search extends FormElement
         if (! in_array($this->results, ['limit', 'more', 'paginate'], true)) {
             $this->results = 'limit';
         }
-
-        $this->parsedColumns = $this->normalizeColumns($this->searchesFor);
     }
 
     /**
@@ -65,8 +57,8 @@ class Search extends FormElement
      */
     public function searchToken(): string
     {
-        if (! $this->provider && ! $this->searchModel) {
-            throw new InvalidArgumentException('<x-form.search> requires either a `provider` or `search-model` attribute.');
+        if (! $this->provider) {
+            throw new InvalidArgumentException('<x-form.search> requires a `provider` attribute.');
         }
 
         /** @var SearchManager $manager */
@@ -77,16 +69,8 @@ class Search extends FormElement
             'limit' => $this->limit,
             'min' => $this->min,
             'context' => $this->context,
+            'provider' => $manager->resolveProviderClass($this->provider),
         ];
-
-        if ($this->provider) {
-            $payload['provider'] = $manager->resolveProviderClass($this->provider);
-        } else {
-            // Fail fast at render time if model or columns violate the allow-list
-            app(ModelSearchProvider::class)->configure((string) $this->searchModel, $this->parsedColumns);
-            $payload['model'] = $this->searchModel;
-            $payload['columns'] = $this->parsedColumns;
-        }
 
         return $manager->createToken($payload);
     }
@@ -139,11 +123,13 @@ class Search extends FormElement
             ])->all();
         }
 
+        if (! $this->provider) {
+            return [];
+        }
+
         /** @var SearchManager $manager */
         $manager = app(SearchManager::class);
-        $provider = $this->provider
-            ? app($manager->resolveProviderClass($this->provider))
-            : app(ModelSearchProvider::class)->configure((string) $this->searchModel, $this->parsedColumns);
+        $provider = app($manager->resolveProviderClass($this->provider));
 
         $request = request();
         if (! $provider->authorize($request)) {
@@ -151,23 +137,6 @@ class Search extends FormElement
         }
 
         return $provider->resolveValues($request, $values, $this->context);
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    protected function normalizeColumns(string|array|null $columns): array
-    {
-        if ($columns === null || $columns === '') {
-            return [];
-        }
-
-        $list = is_string($columns) ? explode(',', $columns) : $columns;
-
-        return array_values(array_filter(array_map(
-            static fn ($item) => trim((string) $item),
-            $list
-        )));
     }
 
     public function render(): View|Closure|string

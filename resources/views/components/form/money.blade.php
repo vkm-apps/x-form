@@ -15,6 +15,7 @@
     $hasAppend = isset($append) && $append->isNotEmpty();
     $hasGroup = $group || $hasPrepend || $hasAppend;
     $is_live = $component->hasModifier($attributes);
+    $hasLoading = $component->loadingEnabled() && $is_live && $model;
 @endphp
 
 @if ($hasGroup)
@@ -151,9 +152,10 @@
                 }
             }"
             class="relative w-full flex items-center rounded-lg"
-            @if($is_live && $model)
-                wire:loading.attr="data-loading"
+            @if($hasLoading)
+                wire:loading.attr="data-xf-loading"
                 wire:target="{{ $model }}"
+                data-xf-loading-style="{{ $component->loadingStyle() }}"
             @endif
         >
             {{-- Hidden input for traditional form submissions --}}
@@ -180,7 +182,7 @@
                         config('x-form.input'),
                         'rounded-l-none!' => $hasPrepend,
                         'rounded-r-none!' => $hasAppend,
-                        'in-data-loading:pr-9' => $is_live && $model,
+                        'in-data-xf-loading:pr-9' => $hasLoading,
                         config('x-form.invalid') => $errors->has($rule),
                     ])
                     ->merge([
@@ -213,7 +215,7 @@
 
             {{-- Symbol Suffix --}}
             @if($position === 'suffix')
-                <div class="pointer-events-none absolute inset-y-0 right-0 items-center pr-3 @if($is_live && $model) not-in-data-loading:flex hidden @else flex @endif">
+                <div class="pointer-events-none absolute inset-y-0 right-0 items-center pr-3 @if($hasLoading) not-in-data-xf-loading:flex hidden @else flex @endif">
                     <span class="text-sm text-black/50 dark:text-white/60 select-none">{!! $symbol !!}</span>
                 </div>
             @endif

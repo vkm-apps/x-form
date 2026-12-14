@@ -26,14 +26,15 @@
             @endif
 
             @php
-                $hasLoading = $component->hasModifier($attributes) && $model;
+                $hasLoading = $component->loadingEnabled() && $component->hasModifier($attributes) && $model;
             @endphp
 
             <div
                 class="relative w-full rounded-lg"
                 @if($hasLoading)
-                    wire:loading.attr="data-loading"
+                    wire:loading.attr="data-xf-loading"
                     wire:target="{{ $model }}"
+                    data-xf-loading-style="{{ $component->loadingStyle() }}"
                 @endif
             >
                 <select
@@ -41,7 +42,7 @@
                         $component->cleanAttributes($attributes)
                             ->class([
                                 config('x-form.dropdown.input'),
-                                'in-data-loading:pr-9' => $hasLoading,
+                                'in-data-xf-loading:pr-9' => $hasLoading,
                                 config('x-form.invalid') => $errors->has($rule)
                             ])->merge([
                                 'id' => $uuid,

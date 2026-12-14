@@ -14,7 +14,7 @@
     $hasPrepend = isset($prepend) && $prepend->isNotEmpty();
     $hasAppend = isset($append) && $append->isNotEmpty();
     $hasGroup = $group || $hasPrepend || $hasAppend;
-    $hasLoading = $component->hasModifier($attributes) && $model;
+    $hasLoading = $component->loadingEnabled() && $component->hasModifier($attributes) && $model;
 @endphp
 
 @if ($hasGroup)
@@ -39,8 +39,9 @@
             ])
             x-data="{ show: false }"
             @if($hasLoading)
-                wire:loading.attr="data-loading"
+                wire:loading.attr="data-xf-loading"
                 wire:target="{{ $model }}"
+                data-xf-loading-style="{{ $component->loadingStyle() }}"
             @endif
         >
             <input
@@ -82,7 +83,7 @@
             <button
                 type="button"
                 @click="show = !show"
-                class="{{ config('x-form.password.toggle') }} @if($hasLoading) not-in-data-loading:flex hidden @endif"
+                class="{{ config('x-form.password.toggle') }} @if($hasLoading) not-in-data-xf-loading:flex hidden @endif"
                 tabindex="-1"
             >
                 <template x-if="!show">

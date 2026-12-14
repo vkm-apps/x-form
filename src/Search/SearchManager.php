@@ -33,7 +33,8 @@ class SearchManager
      */
     public function resolveProviderClass(string $provider): string
     {
-        $class = $this->providers[$provider] ?? $provider;
+        $configured = config('x-form.search.providers', []);
+        $class = $this->providers[$provider] ?? ($configured[$provider] ?? $provider);
 
         if (! class_exists($class) || ! is_subclass_of($class, SearchProvider::class)) {
             throw new InvalidArgumentException("Search provider [{$provider}] could not be resolved.");
@@ -90,16 +91,6 @@ class SearchManager
             return app()->make($class);
         }
 
-        if (! empty($payload['model'])) {
-            /** @var ModelSearchProvider $provider */
-            $provider = app()->make(ModelSearchProvider::class);
-
-            return $provider->configure(
-                (string) $payload['model'],
-                is_array($payload['columns'] ?? null) ? $payload['columns'] : []
-            );
-        }
-
-        throw new InvalidArgumentException('Search token does not specify a provider or model.');
+        throw new InvalidArgumentException('Search token does not specify a provider.');
     }
 }

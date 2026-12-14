@@ -72,44 +72,23 @@ trait ManagesFrontendImports
         $jsPath = resource_path('js/app.js');
 
         if (! File::exists($jsPath)) {
-            $this->components->warn('resources/js/app.js not found. Import x-form.js, x-form-countries.js, and x-form-editor.js manually.');
+            $this->components->warn('resources/js/app.js not found. Import x-form.js manually.');
 
             return;
         }
 
         $contents = File::get($jsPath);
+        $line = "import '../../vendor/vkm-apps/x-form/resources/assets/js/x-form.js';";
 
-        $entries = [
-            [
-                'needle' => 'x-form.js',
-                'line' => "import '../../vendor/vkm-apps/x-form/resources/assets/js/x-form.js';",
-            ],
-            [
-                'needle' => 'x-form-countries.js',
-                'line' => "import '../../vendor/vkm-apps/x-form/resources/assets/js/x-form-countries.js';",
-            ],
-            [
-                'needle' => 'x-form-editor.js',
-                'line' => "import '../../vendor/vkm-apps/x-form/resources/assets/js/x-form-editor.js';",
-            ],
-        ];
-
-        $missing = array_values(array_filter(
-            $entries,
-            fn (array $entry): bool => ! str_contains($contents, $entry['needle'])
-        ));
-
-        if ($missing === []) {
-            $this->components->info('X-Form JS imports are already present in resources/js/app.js (skipped).');
+        if (str_contains($contents, 'x-form.js')) {
+            $this->components->info('X-Form JS import is already present in resources/js/app.js (skipped).');
 
             return;
         }
 
-        $block = implode("\n", array_column($missing, 'line'));
-
-        $this->components->task('Adding X-Form JS imports to resources/js/app.js', function () use ($jsPath, $contents, $block) {
+        $this->components->task('Adding X-Form JS import to resources/js/app.js', function () use ($jsPath, $contents, $line) {
             $separator = str_ends_with($contents, "\n") ? '' : "\n";
-            File::put($jsPath, $contents . $separator . "\n" . $block . "\n");
+            File::put($jsPath, $contents . $separator . "\n" . $line . "\n");
         });
     }
 }

@@ -35,15 +35,16 @@
 
     @php
         $hasModifier = $component->hasModifier($attributes);
-        $hasLoading = $hasModifier && $model;
+        $hasLoading = $component->loadingEnabled() && $hasModifier && $model;
     @endphp
 
     <div
         class="relative w-full rounded-lg"
         @if($hasLoading)
-            wire:loading.attr="data-loading"
+            wire:loading.attr="data-xf-loading"
             wire:target="{{ $model }}"
-            data-loading-pos="top"
+            data-xf-loading-pos="top"
+            data-xf-loading-style="{{ $component->loadingStyle() }}"
         @endif
     >
         <textarea
@@ -51,7 +52,7 @@
                 $component->cleanAttributes($attributes)
                     ->class([
                         config('x-form.textarea'),
-                        'in-data-loading:pr-9' => $hasLoading,
+                        'in-data-xf-loading:pr-9' => $hasLoading,
                         config('x-form.invalid') => $errors->has($rule),
                     ])
                     ->merge([

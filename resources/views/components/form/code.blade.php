@@ -223,14 +223,15 @@
 
         {{-- Visible Digit Boxes --}}
         @php
-            $hasLoading = $is_live && $model;
+            $hasLoading = $component->loadingEnabled() && $is_live && $model;
         @endphp
         <div
             class="{{ config('x-form.code.wrap', 'flex items-center gap-3') }}"
             @if($hasLoading)
-                wire:loading.attr="data-loading"
+                wire:loading.attr="data-xf-loading"
                 wire:target="{{ $model }}"
-                data-loading-target="[data-xf-code-group]"
+                data-xf-loading-target="[data-xf-code-group]"
+                data-xf-loading-style="{{ $component->loadingStyle() }}"
             @endif
         >
             @foreach ($groups as $groupIndex => $groupIndices)
@@ -273,7 +274,7 @@
             @endforeach
 
             @if($hasLoading)
-                <span class="inline-flex items-center opacity-0 transition-opacity duration-300 delay-150 in-data-loading:opacity-100 in-data-loading:delay-0" aria-hidden="true">
+                <span class="inline-flex items-center opacity-0 transition-opacity duration-300 delay-150 in-data-xf-loading:opacity-100 in-data-xf-loading:delay-0" aria-hidden="true">
                     <span class="xf-loading-ring"></span>
                 </span>
             @endif
