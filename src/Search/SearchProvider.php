@@ -29,6 +29,7 @@ abstract class SearchProvider
     /**
      * Searchable columns with optional match mode suffix:
      * ['id:prefix', 'code:exact', 'name:contains'] (plain 'name' defaults to 'contains').
+     * Append ':raw' to skip accent/case normalization, e.g. 'email:exact:raw'.
      *
      * @return array<int, string>
      */
@@ -56,7 +57,7 @@ abstract class SearchProvider
     /**
      * Layer 3: Map an Eloquent model into the public JSON result item.
      *
-     * @return array{value: mixed, label: string, sublabel?: ?string, url?: ?string, meta?: array<string, mixed>}
+     * @return array{value: mixed, label: string, sublabel?: ?string, url?: ?string, image?: ?string, trailing?: string|array{text: string, type?: string, color?: string}|null, meta?: array<string, mixed>}
      */
     abstract public function map(Model $record): array;
 
@@ -100,7 +101,7 @@ abstract class SearchProvider
         if ($resultsMode === 'paginate') {
             $page = intdiv($offset, $limit) + 1;
             $paginator = $query->paginate($limit, ['*'], 'page', $page);
-            $items = collect($paginator->items())->map(fn (Model $row) => $this->map($row))->values()->all();
+            $items = collect($paginator->items())->map(fn (Model $row) => $this->sanitizeItem($this->map($row)))->values()->all();
 
             return [
                 'items' => $items,
@@ -118,7 +119,7 @@ abstract class SearchProvider
         $sliced = $hasMore ? $rows->slice(0, $limit) : $rows;
 
         return [
-            'items' => $sliced->map(fn (Model $row) => $this->map($row))->values()->all(),
+            'items' => $sliced->map(fn (Model $row) => $this->sanitizeItem($this->map($row)))->values()->all(),
             'has_more' => $hasMore,
             'next_offset' => ($resultsMode === 'more' && $hasMore) ? $offset + $limit : null,
         ];
@@ -132,7 +133,10 @@ abstract class SearchProvider
      */
     public function resolveValues(Request $request, array $values, array $context = []): array
     {
-        $clean = array_values(array_filter($values, static fn ($v) => $v !== null && $v !== ''));
+        $clean = array_values(array_filter(
+            array_slice($values, 0, 100),
+            static fn ($v) => (is_string($v) || is_int($v)) && $v !== '' && mb_strlen((string) $v) <= 191
+        ));
         if ($clean === []) {
             return [];
         }
@@ -146,7 +150,7 @@ abstract class SearchProvider
 
         return $query->whereIn($keyName, $clean)
             ->get()
-            ->map(fn (Model $row) => $this->map($row))
+            ->map(fn (Model $row) => $this->sanitizeItem($this->map($row)))
             ->values()
             ->all();
     }
@@ -166,14 +170,28 @@ abstract class SearchProvider
             return;
         }
 
+        $grammar = $query->getQuery()->getGrammar();
+        $driver = $query->getQuery()->getConnection()->getDriverName();
+        $collation = $this->searchCollation($driver);
+
         foreach ($words as $word) {
-            $query->where(function (Builder $sub) use ($specs, $word) {
-                foreach ($specs as [$column, $mode]) {
-                    $escaped = $this->escapeLike($word);
+            $folded = $this->fold($word);
+            $escapedRaw = $this->escapeLike($word);
+            $escapedFolded = $this->escapeLike($folded);
+
+            $query->where(function (Builder $sub) use ($specs, $word, $folded, $escapedRaw, $escapedFolded, $grammar, $collation) {
+                foreach ($specs as [$column, $mode, $raw]) {
+                    $wrapped = $grammar->wrap($column);
+                    // Normalized: accent/case-insensitive. Raw (opt-out): untouched value.
+                    $needle = $raw ? $word : $folded;
+                    $like = $raw ? $escapedRaw : $escapedFolded;
+                    $lhs = (! $raw && $collation) ? "{$wrapped} COLLATE {$collation}" : $wrapped;
+
+                    // All user input is bound as a parameter; only validated identifiers are interpolated.
                     match ($mode) {
-                        'exact' => $sub->orWhere($column, '=', $word),
-                        'prefix' => $sub->orWhere($column, 'LIKE', $escaped . '%'),
-                        default => $sub->orWhere($column, 'LIKE', '%' . $escaped . '%'),
+                        'exact' => $sub->orWhereRaw("{$lhs} = ?", [$needle]),
+                        'prefix' => $sub->orWhereRaw("{$lhs} LIKE ?", [$like . '%']),
+                        default => $sub->orWhereRaw("{$lhs} LIKE ?", ['%' . $like . '%']),
                     };
                 }
             });
@@ -181,18 +199,126 @@ abstract class SearchProvider
     }
 
     /**
+     * Accent- and case-insensitive collation used for normalized matching (MySQL/MariaDB).
+     * utf8mb4_unicode_ci treats Βασίλης = βασιλησ = ΒΑΣΙΛΗΣ and works on both MySQL and MariaDB.
+     */
+    protected function searchCollation(string $driver): ?string
+    {
+        if (! in_array($driver, ['mysql', 'mariadb'], true)) {
+            return null;
+        }
+
+        $collation = config('x-form.search.collation', 'utf8mb4_unicode_ci');
+
+        // Identifier-safe check since the collation is interpolated into SQL.
+        return is_string($collation) && preg_match('/^[a-z0-9_]+$/i', $collation) ? $collation : null;
+    }
+
+    /**
+     * Fold text for language-agnostic matching: Unicode NFD, strip diacritics,
+     * lowercase, and unify Greek final sigma.
+     */
+    protected function fold(string $value): string
+    {
+        if (class_exists(\Normalizer::class)) {
+            $normalized = \Normalizer::normalize($value, \Normalizer::FORM_D);
+            $value = is_string($normalized) ? $normalized : $value;
+        }
+
+        $value = preg_replace('/\p{Mn}+/u', '', $value) ?? $value;
+        $value = mb_strtolower($value, 'UTF-8');
+
+        return str_replace('ς', 'σ', $value);
+    }
+
+    /**
+     * Whitelist and sanitize a mapped item before it is sent to the browser.
+     *
+     * @param  array<string, mixed>  $item
+     * @return array<string, mixed>
+     */
+    protected function sanitizeItem(array $item): array
+    {
+        $out = [
+            'value' => is_scalar($item['value'] ?? null) ? $item['value'] : null,
+            'label' => (string) ($item['label'] ?? ''),
+            'sublabel' => isset($item['sublabel']) ? (string) $item['sublabel'] : null,
+            'url' => $this->safeUrl($item['url'] ?? null),
+            'image' => $this->safeUrl($item['image'] ?? null, allowData: true),
+            'trailing' => $this->normalizeTrailing($item['trailing'] ?? null),
+            'meta' => is_array($item['meta'] ?? null) ? $item['meta'] : [],
+        ];
+
+        return $out;
+    }
+
+    /**
+     * Only allow http(s), root-relative and (optionally) raster data: URLs.
+     */
+    protected function safeUrl(mixed $url, bool $allowData = false): ?string
+    {
+        if (! is_string($url) || ($url = trim($url)) === '' || mb_strlen($url) > 2048) {
+            return null;
+        }
+
+        // Strip control chars / whitespace tricks (e.g. "java\tscript:").
+        if (preg_match('/[\x00-\x1F\x7F]/', $url)) {
+            return null;
+        }
+
+        if (preg_match('#^/(?!/)#', $url)) {
+            return $url;
+        }
+
+        if (preg_match('#^https?://#i', $url)) {
+            return $url;
+        }
+
+        if ($allowData && preg_match('#^data:image/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$#i', $url)) {
+            return $url;
+        }
+
+        return null;
+    }
+
+    /**
+     * @return array{text: string, badge: bool, color: string}|null
+     */
+    protected function normalizeTrailing(mixed $trailing): ?array
+    {
+        if (is_string($trailing) || is_numeric($trailing)) {
+            $text = (string) $trailing;
+            $badge = false;
+            $color = 'gray';
+        } elseif (is_array($trailing) && isset($trailing['text'])) {
+            $text = (string) $trailing['text'];
+            $badge = ($trailing['type'] ?? 'text') === 'badge';
+            $color = in_array($trailing['color'] ?? null, ['gray', 'green', 'red', 'yellow', 'blue', 'purple'], true)
+                ? $trailing['color'] : 'gray';
+        } else {
+            return null;
+        }
+
+        return $text === '' ? null : ['text' => mb_substr($text, 0, 60), 'badge' => $badge, 'color' => $color];
+    }
+
+    /**
      * Parse ['id:prefix', 'code:exact', 'name'] into [[column, mode], ...].
      *
      * @param  array<int, string>  $columns
-     * @return array<int, array{0: string, 1: string}>
+     * @return array<int, array{0: string, 1: string, 2: bool}>
      */
     protected function parseSearchableSpecs(array $columns): array
     {
         $parsed = [];
         foreach ($columns as $spec) {
-            $parts = explode(':', trim($spec), 2);
+            // Format: column[:mode[:raw]] — ':raw' opts out of accent/case normalization.
+            $parts = explode(':', trim($spec), 3);
             $col = trim($parts[0]);
             $mode = isset($parts[1]) ? strtolower(trim($parts[1])) : 'contains';
+            $raw = (isset($parts[2]) && strtolower(trim($parts[2])) === 'raw')
+                // Key columns are numeric/binary: COLLATE would error, and folding is meaningless.
+                || (bool) preg_match('/(^|\.)(id|uuid|ulid)$|_id$/i', $col);
 
             if ($col === '' || ! preg_match('/^[a-zA-Z0-9_.]+$/', $col)) {
                 continue;
@@ -202,7 +328,7 @@ abstract class SearchProvider
                 $mode = 'contains';
             }
 
-            $parsed[] = [$col, $mode];
+            $parsed[] = [$col, $mode, $raw];
         }
 
         return $parsed;

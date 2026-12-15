@@ -154,6 +154,8 @@ return [
         'limit' => 10,
         'token_ttl' => 43200,
         'cache_max_entries' => 100,
+        // Accent/case-insensitive collation for normalized matching on MySQL/MariaDB.
+        'collation' => 'utf8mb4_unicode_ci',
         // Map short aliases to SearchProvider classes, e.g. 'customers' => \App\Search\CustomerSearch::class,
         'providers' => [],
         'chip' => 'xf-search-chip',

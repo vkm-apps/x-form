@@ -51,10 +51,10 @@ php artisan x-form:install
 
 ### 1. Install Frontend Dependencies (`npm`)
 
-Install only the optional packages your forms use (`libphonenumber-js` for `<x-form.phone>`, and `@vkm-js/*` plugins for tooltips, datepickers, and the file-URL modal):
+Install only the optional packages your forms use (`@alpinejs/anchor` for `<x-form.search>`, `libphonenumber-js` for `<x-form.phone>`, and `@vkm-js/*` plugins for tooltips, datepickers, and the file-URL modal):
 
 ```bash
-npm i libphonenumber-js @vkm-js/tooltip @vkm-js/datepicker @vkm-js/modal
+npm i @alpinejs/anchor libphonenumber-js @vkm-js/tooltip @vkm-js/datepicker @vkm-js/modal
 ```
 
 ### 2. Tailwind CSS & Asset Imports (`resources/css/app.css`)
@@ -77,14 +77,16 @@ Add the `@source` directives so Tailwind CSS 4 scans the package views and your 
 
 ### 3. JavaScript & `vkm-js` Plugins (`resources/js/app.js`)
 
-Register the required `vkm-js` AlpineJS plugins on `alpine:init`:
+Register `@alpinejs/anchor` (if not already registered) and the required `vkm-js` AlpineJS plugins on `alpine:init`:
 
 ```js
+import anchor from '@alpinejs/anchor';
 import tooltip from '@vkm-js/tooltip';
 import datepicker from '@vkm-js/datepicker';
 import modal from '@vkm-js/modal';
 
 document.addEventListener('alpine:init', () => {
+    Alpine.plugin(anchor);     // Required for <x-form.search> (Alpine >= 3.13)
     Alpine.plugin(tooltip);    // Required for `tooltip="..."` on all components
     Alpine.plugin(datepicker); // Required for <x-form.date>
     Alpine.plugin(modal);      // Required for <x-form.file-url>
@@ -425,6 +427,10 @@ Server-backed async combobox powered by `Route::xFormSearch()` (`POST /x-form/se
 
 ```php
 Route::xFormSearch();
+
+// Or customize the URI / route name (and optionally wrap in middleware):
+Route::xFormSearch('/backend/search'); // keeps 'x-form.search' route name (auto-detected)
+Route::xFormSearch('/search', 'app.search'); // custom name: set 'search.route_name' => 'app.search' in config/x-form.php
 ```
 
 ### 2. Generate a `SearchProvider`
@@ -460,13 +466,13 @@ class CustomerSearch extends SearchProvider
 
     public function searchable(): array
     {
-        return ['id:exact', 'name', 'email:contains'];
+        return ['id:exact', 'name', 'email:contains:raw'];
     }
 
     // Only these columns are loaded. Keep in sync with map().
     public function select(): ?array
     {
-        return ['id', 'name', 'email'];
+        return ['id', 'name', 'email', 'avatar_url', 'status'];
     }
 
     public function map(Model $record): array
@@ -475,10 +481,33 @@ class CustomerSearch extends SearchProvider
             'value' => $record->id,
             'label' => (string) $record->name,
             'sublabel' => $record->email,
+            'image' => $record->avatar_url, // optional: 36px rounded-sm thumbnail on the left
+            'trailing' => [                 // optional: string or badge on the right
+                'text' => $record->status,
+                'type' => 'badge',
+                'color' => 'green',
+            ],
         ];
     }
 }
 ```
+
+#### Result Item Shape (`map()`)
+
+| Key | Type | Where it appears |
+|---|---|---|
+| `value` | `mixed` | Submitted value (hidden input / `wire:model`). |
+| `label` | `string` | Primary row text, selected chip label, and input text. |
+| `sublabel` | `?string` | Muted secondary line below `label` (vertically centered with `image`). |
+| `image` | `?string` | Optional `rounded-sm` 36px thumbnail on the left (`http(s)://`, `/path`, or raster `data:image/*`). |
+| `trailing` | `string\|array\|null` | Optional right-side text or badge (`['text' => '...', 'type' => 'badge', 'color' => 'gray\|green\|red\|yellow\|blue\|purple']`). |
+| `url` | `?string` | Redirect target in `mode="links"`. Displays a right chevron when `trailing` is omitted. |
+| `meta` | `array` | Extra payload exposed to custom `$row` / `$chip` slots and `x-form:search-action` events (never put secrets here). |
+
+> [!NOTE]
+> **Requirements & Search Normalization:**
+> - **Anchor positioning:** `<x-form.search>` teleports its dropdown to `<body>` and uses Alpine's `x-anchor` to flip/shift with page scroll. Install `@alpinejs/anchor` (`npm install @alpinejs/anchor`) and register `Alpine.plugin(anchor)` on Alpine `>= 3.13`.
+> - **Accent & case folding:** On MySQL/MariaDB, terms are folded in PHP (Unicode NFD, diacritics stripped, lowercase, Greek `ς` → `σ`) and matched using `x-form.search.collation` (`utf8mb4_unicode_ci`). Append `:raw` in `searchable()` (e.g. `'email:exact:raw'`) to opt out per column; key columns (`id`, `uuid`, `ulid`, `*_id`) opt out automatically.
 
 Optional hooks on `SearchProvider`:
 - `searchUsing(Builder $query, string $term, array $context = []): ?Builder` — plug in Laravel Scout or full-text search (return `null` to fall back to the built-in multi-word matcher).

@@ -15,10 +15,11 @@ class SearchController extends Controller
     public function __invoke(Request $request, SearchManager $manager): JsonResponse|Response
     {
         $validated = $request->validate([
-            'token' => ['required', 'string'],
+            'token' => ['required', 'string', 'max:8192'],
             'q' => ['nullable', 'string', 'max:200'],
-            'offset' => ['nullable', 'integer', 'min:0'],
-            'resolve' => ['nullable', 'array'],
+            'offset' => ['nullable', 'integer', 'min:0', 'max:100000'],
+            'resolve' => ['nullable', 'array', 'max:100'],
+            'resolve.*' => ['nullable', 'regex:/^[^\x00-\x1F\x7F]{1,191}$/u'],
         ]);
 
         try {
@@ -41,7 +42,7 @@ class SearchController extends Controller
             ]);
         }
 
-        $term = trim((string) ($validated['q'] ?? ''));
+        $term = trim((string) preg_replace('/[\x00-\x1F\x7F]/u', '', (string) ($validated['q'] ?? '')));
         $minChars = (int) ($payload['min'] ?? config('x-form.search.min_chars', 2));
 
         if (mb_strlen($term) < $minChars) {

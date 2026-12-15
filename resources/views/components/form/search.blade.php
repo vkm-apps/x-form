@@ -34,12 +34,27 @@
                 currentPage: 1,
                 lastPage: 1,
                 activeIndex: -1,
+                anchorWidth: 0,
                 selected: Array.isArray(config.initialSelected) ? config.initialSelected : [],
                 announcement: '',
                 _debounceTimer: null,
                 _abortController: null,
 
+                badgeColor(color) {
+                    return {
+                        gray: 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200',
+                        green: 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300',
+                        red: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300',
+                        yellow: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300',
+                        blue: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
+                        purple: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300',
+                    }[color] || 'bg-gray-100 text-gray-700';
+                },
+
                 init() {
+                    this.$watch('open', (isOpen) => {
+                        if (isOpen && this.$refs.anchorEl) this.anchorWidth = this.$refs.anchorEl.offsetWidth;
+                    });
                     if (!config.multiple && config.mode === 'select' && this.selected.length > 0) {
                         this.query = this.selected[0].label ?? '';
                     }
@@ -219,7 +234,7 @@
 
                     if (config.mode === 'links') {
                         this.open = false;
-                        if (item.url) {
+                        if (item.url && /^(https?:\/\/|\/(?!\/))/i.test(item.url)) {
                             if (config.navigate && window.Livewire?.navigate) {
                                 window.Livewire.navigate(item.url);
                             } else {
@@ -390,7 +405,7 @@
     wire:ignore
     wire:key="xf-search-{{ $uuid }}"
     x-data="xFormSearch({{ Js::from($searchConfig) }})"
-    @click.outside="open = false"
+    @click.window="if (open && !$root.contains($event.target) && !document.getElementById('listbox-{{ $uuid }}')?.contains($event.target)) open = false"
     class="relative w-full"
 >
     {{-- Hidden form inputs for standard non-Livewire POST forms --}}
@@ -434,6 +449,7 @@
         $hasLoading = $component->loadingEnabled();
     @endphp
     <div
+        x-ref="anchorEl"
         class="relative w-full rounded-lg"
         @if ($hasLoading)
             :data-xf-loading="loading ? '' : null"
@@ -497,15 +513,18 @@
     {{-- Screen-reader live region --}}
     <div class="sr-only" aria-live="polite" x-text="announcement"></div>
 
-    {{-- Dropdown listbox --}}
+    {{-- Dropdown listbox: teleported to <body> and positioned by Alpine Anchor (flips/shifts with page scroll) --}}
+    <template x-teleport="body">
     <div
         x-show="open"
         x-cloak
+        x-anchor.bottom-start.offset.4.flip.shift="$refs.anchorEl"
         x-transition.opacity.duration.150ms
         id="listbox-{{ $uuid }}"
         role="listbox"
         :aria-busy="loading.toString()"
-        class="{{ config('x-form.dropdown.background') }} mt-1 max-h-72"
+        :style="`width:${anchorWidth}px`"
+        class="{{ config('x-form.dropdown.background') }} z-50 max-h-72"
     >
         {{-- Loading skeleton --}}
         <div x-show="loading && items.length === 0">
@@ -549,17 +568,48 @@
                     'xf-search-item-active': activeIndex === index,
                     'disabled': isSelected(item)
                 }"
-                class="{{ config('x-form.dropdown.item') }} flex-col items-start! gap-0.5!"
+                class="{{ config('x-form.dropdown.item') }} flex-row! items-center! gap-3!"
             >
                 @if (isset($row))
                     {{ $row }}
                 @else
-                    <span class="font-medium leading-tight" x-text="item.label"></span>
-                    <span
-                        x-show="item.sublabel"
-                        class="xf-search-sublabel leading-tight"
-                        x-text="item.sublabel"
-                    ></span>
+                    {{-- Optional image (left) --}}
+                    <template x-if="item.image">
+                        <img
+                            :src="item.image"
+                            alt=""
+                            loading="lazy"
+                            referrerpolicy="no-referrer"
+                            x-on:error="$el.style.visibility = 'hidden'"
+                            class="size-9 shrink-0 rounded-sm object-cover bg-black/5"
+                        >
+                    </template>
+
+                    {{-- Label + sublabel, vertically centered next to the image --}}
+                    <span class="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
+                        <span class="truncate font-medium leading-tight" x-text="item.label"></span>
+                        <span
+                            x-show="item.sublabel"
+                            class="xf-search-sublabel truncate leading-tight"
+                            x-text="item.sublabel"
+                        ></span>
+                    </span>
+
+                    {{-- Trailing (right): custom text/badge, else arrow when url is set --}}
+                    <template x-if="item.trailing">
+                        <span
+                            class="ml-auto shrink-0 text-xs"
+                            :class="item.trailing.badge
+                                ? 'rounded-full px-2 py-0.5 font-medium ' + badgeColor(item.trailing.color)
+                                : 'xf-search-sublabel'"
+                            x-text="item.trailing.text"
+                        ></span>
+                    </template>
+                    <template x-if="!item.trailing && item.url">
+                        <svg class="ml-auto size-4 shrink-0 opacity-50" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 0 1 .02-1.06L11.168 10 7.23 6.29a.75.75 0 1 1 1.04-1.08l4.5 4.25a.75.75 0 0 1 0 1.08l-4.5 4.25a.75.75 0 0 1-1.06-.02Z" clip-rule="evenodd" />
+                        </svg>
+                    </template>
                 @endif
             </div>
         </template>
@@ -600,6 +650,7 @@
             </div>
         @endif
     </div>
+    </template>
 </div>
 
 {{ $append }}

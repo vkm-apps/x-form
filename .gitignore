@@ -1,4 +1,5 @@
 scripts/
+tests/
 DEVELOPMENT.md
 vendor/
 composer.lock

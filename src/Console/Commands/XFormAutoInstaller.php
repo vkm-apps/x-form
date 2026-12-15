@@ -58,7 +58,7 @@ class XFormAutoInstaller extends Command
 
         $this->newLine();
         $this->components->info('X-Form installation complete.');
-        $this->line('  Next: ensure <comment>npm i libphonenumber-js</comment> (if using phone fields) and run <comment>npm run build</comment>.');
+        $this->line('  Next: ensure <comment>npm i @alpinejs/anchor</comment> (if using <comment>&lt;x-form.search&gt;</comment>, register <comment>Alpine.plugin(anchor)</comment>), <comment>npm i libphonenumber-js</comment> (if using phone fields), and run <comment>npm run build</comment>.');
 
         return self::SUCCESS;
     }
