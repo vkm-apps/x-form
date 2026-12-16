@@ -50,7 +50,8 @@ class SearchManager
     {
         $data = array_merge($payload, [
             'v' => 1,
-            'iat' => time(),
+            'iat' => now()->timestamp,
+            'uid' => auth()->id(),
         ]);
 
         return Crypt::encryptString(json_encode($data, JSON_THROW_ON_ERROR));
@@ -73,8 +74,14 @@ class SearchManager
         }
 
         $ttl = (int) config('x-form.search.token_ttl', 43200);
-        if ($ttl > 0 && isset($data['iat']) && (time() - (int) $data['iat']) > $ttl) {
+        if ($ttl > 0 && isset($data['iat']) && (now()->timestamp - (int) $data['iat']) > $ttl) {
             throw new RuntimeException('Search token expired.');
+        }
+
+        $expectedUid = $data['uid'] ?? null;
+        $currentUid = auth()->id();
+        if ((string) ($expectedUid ?? '') !== (string) ($currentUid ?? '')) {
+            throw new RuntimeException('Search token does not match the authenticated user.');
         }
 
         return $data;

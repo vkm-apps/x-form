@@ -173,13 +173,14 @@ abstract class SearchProvider
         $grammar = $query->getQuery()->getGrammar();
         $driver = $query->getQuery()->getConnection()->getDriverName();
         $collation = $this->searchCollation($driver);
+        $escape = $driver === 'sqlite' ? " ESCAPE '\\'" : '';
 
         foreach ($words as $word) {
             $folded = $this->fold($word);
             $escapedRaw = $this->escapeLike($word);
             $escapedFolded = $this->escapeLike($folded);
 
-            $query->where(function (Builder $sub) use ($specs, $word, $folded, $escapedRaw, $escapedFolded, $grammar, $collation) {
+            $query->where(function (Builder $sub) use ($specs, $word, $folded, $escapedRaw, $escapedFolded, $grammar, $collation, $escape) {
                 foreach ($specs as [$column, $mode, $raw]) {
                     $wrapped = $grammar->wrap($column);
                     // Normalized: accent/case-insensitive. Raw (opt-out): untouched value.
@@ -190,8 +191,8 @@ abstract class SearchProvider
                     // All user input is bound as a parameter; only validated identifiers are interpolated.
                     match ($mode) {
                         'exact' => $sub->orWhereRaw("{$lhs} = ?", [$needle]),
-                        'prefix' => $sub->orWhereRaw("{$lhs} LIKE ?", [$like . '%']),
-                        default => $sub->orWhereRaw("{$lhs} LIKE ?", ['%' . $like . '%']),
+                        'prefix' => $sub->orWhereRaw("{$lhs} LIKE ?{$escape}", [$like . '%']),
+                        default => $sub->orWhereRaw("{$lhs} LIKE ?{$escape}", ['%' . $like . '%']),
                     };
                 }
             });

@@ -108,7 +108,13 @@ class XFormServiceProvider extends ServiceProvider
         // Register Route::xFormSearch() macro for the search endpoint
         if (! Route::hasMacro('xFormSearch')) {
             Route::macro('xFormSearch', function (string $uri = '/x-form/search', string $name = 'x-form.search') {
-                return Route::post($uri, [SearchController::class, '__invoke'])->name($name);
+                $route = Route::post($uri, [SearchController::class, '__invoke'])->name($name);
+                $throttle = config('x-form.search.throttle', '60,1');
+                if (is_string($throttle) && $throttle !== '') {
+                    $route->middleware('throttle:' . $throttle);
+                }
+
+                return $route;
             });
         }
 

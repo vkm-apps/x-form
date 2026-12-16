@@ -28,12 +28,16 @@
     --xf-border-color: rgb(0 0 0 / 0.3);
     --xf-border-hover: rgb(0 0 0 / 0.5);
     --xf-border-subtle: rgb(0 0 0 / 0.15);
-    --xf-divider-color: rgb(0 0 0 / 0.1);
+    --xf-divider-color: rgb(15 23 42 / 0.06);
     --xf-surface: rgb(255 255 255 / 0.95);
     --xf-surface-subtle: rgb(0 0 0 / 0.02);
     --xf-surface-hover: rgb(0 0 0 / 0.05);
-    --xf-surface-chip: rgb(0 0 0 / 0.08);
+    --xf-surface-badge: rgb(0 0 0 / 0.08);
     --xf-input-search-bg: #f4f4f5;
+    --xf-dropdown-text: #334155;
+    --xf-dropdown-menu-border: #cbd5e1;
+    --xf-dropdown-item-hover: #f1f5f9;
+    --xf-dropdown-item-selected: #f1f5f9;
 
     /* Accent & validation */
     --xf-accent: #2563eb;
@@ -50,6 +54,15 @@
     --xf-dirty-border: rgb(245 158 11 / 0.7);
     --xf-badge-success: #059669;
     --xf-badge-warning: #d97706;
+    --xf-search-badge-bg: transparent;
+    --xf-search-badge-bg-hover: #f1f5f9;
+    --xf-search-badge-text: #334155;
+    --xf-search-badge-border: #cbd5e1;
+    --xf-search-badge-border-hover: #94a3b8;
+    --xf-glass-bg: linear-gradient(135deg, rgb(255 255 255 / 0.8), rgb(0 0 0 / 0.04));
+    --xf-glass-bg-hover: linear-gradient(135deg, rgb(255 255 255 / 0.9), rgb(0 0 0 / 0.07));
+    --xf-glass-border: rgb(0 0 0 / 0.12);
+    --xf-glass-shadow: 0 1px 2px rgb(0 0 0 / 0.05), inset 0 1px 0 rgb(255 255 255 / 0.8);
 
     /* Loading animations (prism | beam | aurora) & magnetic ring */
     --xf-loading-speed: 1.6s;
@@ -71,12 +84,16 @@
     --xf-border-color: rgb(255 255 255 / 0.35);
     --xf-border-hover: rgb(255 255 255 / 0.6);
     --xf-border-subtle: rgb(255 255 255 / 0.2);
-    --xf-divider-color: rgb(255 255 255 / 0.1);
+    --xf-divider-color: rgb(241 245 249 / 0.07);
     --xf-surface: rgb(24 24 27 / 0.95);
     --xf-surface-subtle: rgb(255 255 255 / 0.04);
     --xf-surface-hover: rgb(255 255 255 / 0.1);
-    --xf-surface-chip: rgb(255 255 255 / 0.12);
+    --xf-surface-badge: rgb(255 255 255 / 0.12);
     --xf-input-search-bg: rgb(39 39 42 / 0.9);
+    --xf-dropdown-text: #cbd5e1;
+    --xf-dropdown-menu-border: #334155;
+    --xf-dropdown-item-hover: #1e293b;
+    --xf-dropdown-item-selected: #1e293b;
 
     --xf-accent: #60a5fa;
     --xf-accent-ring: rgb(96 165 250 / 0.3);
@@ -90,6 +107,15 @@
     --xf-error-color: #f87171;
     --xf-badge-success: #34d399;
     --xf-badge-warning: #fbbf24;
+    --xf-search-badge-bg: transparent;
+    --xf-search-badge-bg-hover: #1e293b;
+    --xf-search-badge-text: #cbd5e1;
+    --xf-search-badge-border: #334155;
+    --xf-search-badge-border-hover: #475569;
+    --xf-glass-bg: linear-gradient(135deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.05));
+    --xf-glass-bg-hover: linear-gradient(135deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.08));
+    --xf-glass-border: rgb(255 255 255 / 0.16);
+    --xf-glass-shadow: 0 1px 2px rgb(0 0 0 / 0.25), inset 0 1px 0 rgb(255 255 255 / 0.15);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -101,12 +127,16 @@
         --xf-border-color: rgb(255 255 255 / 0.35);
         --xf-border-hover: rgb(255 255 255 / 0.6);
         --xf-border-subtle: rgb(255 255 255 / 0.2);
-        --xf-divider-color: rgb(255 255 255 / 0.1);
+        --xf-divider-color: rgb(241 245 249 / 0.07);
         --xf-surface: rgb(24 24 27 / 0.95);
         --xf-surface-subtle: rgb(255 255 255 / 0.04);
         --xf-surface-hover: rgb(255 255 255 / 0.1);
-        --xf-surface-chip: rgb(255 255 255 / 0.12);
+        --xf-surface-badge: rgb(255 255 255 / 0.12);
         --xf-input-search-bg: rgb(39 39 42 / 0.9);
+        --xf-dropdown-text: #cbd5e1;
+        --xf-dropdown-menu-border: #334155;
+        --xf-dropdown-item-hover: #1e293b;
+        --xf-dropdown-item-selected: #1e293b;
 
         --xf-accent: #60a5fa;
         --xf-accent-ring: rgb(96 165 250 / 0.3);
@@ -120,6 +150,15 @@
         --xf-error-color: #f87171;
         --xf-badge-success: #34d399;
         --xf-badge-warning: #fbbf24;
+        --xf-search-badge-bg: transparent;
+        --xf-search-badge-bg-hover: #1e293b;
+        --xf-search-badge-text: #cbd5e1;
+        --xf-search-badge-border: #334155;
+        --xf-search-badge-border-hover: #475569;
+        --xf-glass-bg: linear-gradient(135deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.05));
+        --xf-glass-bg-hover: linear-gradient(135deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.08));
+        --xf-glass-border: rgb(255 255 255 / 0.16);
+        --xf-glass-shadow: 0 1px 2px rgb(0 0 0 / 0.25), inset 0 1px 0 rgb(255 255 255 / 0.15);
     }
 }
 
@@ -292,7 +331,7 @@
 
     button.xf-prepend:hover,
     button.xf-append:hover {
-        background-color: var(--xf-surface-chip);
+        background-color: var(--xf-surface-badge);
     }
 
     /* Phone */
@@ -488,16 +527,17 @@
         border-radius: 0;
         font-size: var(--xf-text-size);
         line-height: var(--xf-text-line-height);
-        color: var(--xf-text-color);
+        color: var(--xf-dropdown-text);
         cursor: pointer;
+        transition: background-color 150ms ease, color 150ms ease;
     }
 
     .xf-dropdown-item:hover {
-        background-color: var(--xf-surface-hover);
+        background-color: var(--xf-dropdown-item-hover);
     }
 
     .xf-dropdown-item.disabled {
-        background-color: var(--xf-surface-hover);
+        background-color: var(--xf-dropdown-item-selected);
         font-weight: 600;
         cursor: default;
     }
@@ -658,7 +698,7 @@
         border: 0;
         font-size: 0.875rem;
         font-weight: 600;
-        background-color: var(--xf-surface-chip);
+        background-color: var(--xf-surface-badge);
         color: var(--xf-text-secondary);
         transition: background-color 150ms ease;
     }
@@ -906,33 +946,103 @@
     }
 
     /* Search */
-    .xf-search-chip {
-        display: inline-flex;
+    .xf-search-inline-box {
+        display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: 0.375rem;
-        padding: 0.125rem 0.5rem;
-        border-radius: 0.375rem;
+        width: 100%;
+        min-height: 2.375rem;
+        padding: 0.375rem var(--xf-input-padding-x, var(--xf-padding-x));
+        font-size: var(--xf-input-text-size, var(--xf-text-size));
+        color: var(--xf-input-text, var(--xf-text-color));
+        background-color: var(--xf-input-bg, var(--xf-bg));
+        border: var(--xf-input-border-width, var(--xf-border-width)) solid var(--xf-input-border, var(--xf-border-color));
+        border-radius: var(--xf-input-radius, var(--xf-radius));
+        cursor: text;
+        transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .xf-search-inline-box:hover {
+        border-color: var(--xf-input-border-hover, var(--xf-border-hover));
+    }
+
+    .xf-search-inline-box:focus-within {
+        border-color: var(--xf-input-accent, var(--xf-accent));
+        box-shadow: 0 0 0 2px var(--xf-input-ring, var(--xf-accent-ring));
+    }
+
+    .xf-search-inline-input {
+        border: 0;
+        padding: 0.125rem 0;
+        margin: 0;
+        box-shadow: none;
+        background: transparent;
+        color: inherit;
+        font-size: inherit;
+        line-height: 1.5;
+    }
+
+    .xf-search-inline-input:focus {
+        outline: none;
+        box-shadow: none;
+    }
+
+    .xf-search-inline-input::placeholder {
+        color: var(--xf-placeholder-color);
+    }
+
+    .xf-search-clear-all {
         font-size: 0.75rem;
         line-height: 1rem;
         font-weight: 500;
-        background-color: var(--xf-search-chip-bg, var(--xf-surface-chip));
-        color: var(--xf-search-text, var(--xf-text-color));
-        border: 1px solid var(--xf-divider-color);
+        color: var(--xf-text-muted);
+        padding: 0.125rem 0.375rem;
+        border-radius: 0.25rem;
+        cursor: pointer;
+        transition: color 150ms ease, background-color 150ms ease;
     }
 
-    .xf-search-chip-remove {
+    .xf-search-clear-all:hover {
+        color: var(--xf-text-color);
+        background-color: var(--xf-surface-hover);
+    }
+
+    .xf-search-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: var(--xf-input-radius, var(--xf-radius));
+        font-size: 0.75rem;
+        line-height: 1rem;
+        font-weight: 500;
+        background-color: var(--xf-search-badge-bg);
+        color: var(--xf-search-badge-text);
+        border: 1px solid var(--xf-search-badge-border);
+        transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), border-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .xf-search-badge:hover {
+        background-color: var(--xf-search-badge-bg-hover);
+        border-color: var(--xf-search-badge-border-hover);
+    }
+
+    .xf-search-badge-remove {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         border-radius: 0.25rem;
-        color: var(--xf-text-muted);
+        color: inherit;
+        opacity: 0.75;
         cursor: pointer;
-        transition: all 150ms ease;
+        transition: color 150ms ease, opacity 150ms ease;
     }
 
-    .xf-search-chip-remove:hover {
-        background-color: var(--xf-surface-hover);
-        color: var(--xf-search-text, var(--xf-text-color));
+    .xf-search-badge-remove:hover {
+        color: var(--xf-invalid-hover);
+        opacity: 1;
+        background-color: transparent;
     }
 
     .xf-search-clear {
@@ -950,14 +1060,77 @@
         color: var(--xf-text-color);
     }
 
+    .xf-search-menu {
+        position: absolute;
+        z-index: 50;
+        width: 100%;
+        min-width: 12rem;
+        overflow: hidden;
+        border-radius: 0.75rem;
+        border: 1px solid var(--xf-dropdown-menu-border, var(--xf-border-subtle));
+        background-color: var(--xf-dropdown-surface, var(--xf-surface));
+        backdrop-filter: blur(12px);
+        color: var(--xf-dropdown-text, var(--xf-text-color));
+        box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    }
+
+    .xf-search-list {
+        max-height: 15rem;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    .xf-search-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        text-align: left;
+        font-size: 0.8125rem;
+        line-height: 1.25rem;
+        color: var(--xf-dropdown-text);
+        cursor: pointer;
+        transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .xf-search-item + .xf-search-item {
+        border-top: 1px solid var(--xf-divider-color);
+    }
+
+    .xf-search-item:hover {
+        background-color: var(--xf-dropdown-item-hover);
+    }
+
+    .xf-search-item.disabled {
+        background-color: var(--xf-dropdown-item-selected);
+        font-weight: 600;
+        cursor: default;
+    }
+
     .xf-search-sublabel {
-        font-size: 0.75rem;
+        font-size: 0.6875rem;
         line-height: 1rem;
         color: var(--xf-text-muted);
     }
 
     .xf-search-item-active {
-        background-color: var(--xf-surface-hover);
+        background-color: var(--xf-dropdown-item-hover);
+    }
+
+    .xf-search-item-selected {
+        background-color: var(--xf-dropdown-item-selected);
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .xf-search-item-selected:hover,
+    .xf-search-item-selected.xf-search-item-active {
+        background-color: var(--xf-dropdown-item-hover);
+    }
+
+    .xf-search-item-check {
+        color: var(--xf-dropdown-text);
     }
 
     .xf-search-page-btn {
@@ -986,7 +1159,7 @@
     }
 
     .xf-search-hint {
-        padding: 0.5rem 1rem;
+        padding: 0.5rem 0.75rem;
         font-size: 0.75rem;
         line-height: 1rem;
         color: var(--xf-text-muted);
@@ -994,16 +1167,15 @@
     }
 
     .xf-search-empty {
-        padding: 0.75rem 1rem;
-        font-size: 0.875rem;
-        line-height: 1.25rem;
+        padding: 0.75rem;
+        font-size: 0.75rem;
+        line-height: 1rem;
         color: var(--xf-text-muted);
-        text-align: center;
     }
 
     .xf-search-load-more {
         width: 100%;
-        padding: 0.5rem 1rem;
+        padding: 0.5rem 0.75rem;
         font-size: 0.75rem;
         line-height: 1rem;
         font-weight: 600;

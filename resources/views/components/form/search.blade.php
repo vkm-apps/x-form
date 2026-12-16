@@ -35,10 +35,18 @@
                 lastPage: 1,
                 activeIndex: -1,
                 anchorWidth: 0,
+                multiple: Boolean(config.multiple),
                 selected: Array.isArray(config.initialSelected) ? config.initialSelected : [],
                 announcement: '',
+                token: '',
+                ctx: '',
                 _debounceTimer: null,
                 _abortController: null,
+                _tokenEl: null,
+                _tokenObserver: null,
+                _resizeObserver: null,
+                _unwatch: null,
+                _resolveSeq: 0,
 
                 badgeColor(color) {
                     return {
@@ -48,10 +56,41 @@
                         yellow: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300',
                         blue: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
                         purple: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300',
-                    }[color] || 'bg-gray-100 text-gray-700';
+                    }[color] || 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200';
                 },
 
                 init() {
+                    this._tokenEl = document.getElementById('xf-token-' + config.uuid);
+                    this.token = this._tokenEl?.dataset?.xfToken || '';
+                    this.ctx = this._tokenEl?.dataset?.xfCtx || '';
+
+                    if (this._tokenEl && typeof MutationObserver !== 'undefined') {
+                        this._tokenObserver = new MutationObserver(() => {
+                            const nextToken = this._tokenEl?.dataset?.xfToken || '';
+                            const nextCtx = this._tokenEl?.dataset?.xfCtx || '';
+                            if (nextToken && nextToken !== this.token) {
+                                this.token = nextToken;
+                            }
+                            if (nextCtx && nextCtx !== this.ctx) {
+                                this.ctx = nextCtx;
+                                this.onContextChanged();
+                            }
+                        });
+                        this._tokenObserver.observe(this._tokenEl, {
+                            attributes: true,
+                            attributeFilter: ['data-xf-token', 'data-xf-ctx'],
+                        });
+                    }
+
+                    if (this.$refs.anchorEl && typeof ResizeObserver !== 'undefined') {
+                        this._resizeObserver = new ResizeObserver(() => {
+                            if (this.$refs.anchorEl) {
+                                this.anchorWidth = this.$refs.anchorEl.offsetWidth;
+                            }
+                        });
+                        this._resizeObserver.observe(this.$refs.anchorEl);
+                    }
+
                     this.$watch('open', (isOpen) => {
                         if (isOpen && this.$refs.anchorEl) this.anchorWidth = this.$refs.anchorEl.offsetWidth;
                     });
@@ -65,11 +104,46 @@
                             this.resolvePresetValues(Array.isArray(wireVal) ? wireVal : [wireVal]);
                         }
 
-                        if (typeof this.$wire.watch === 'function') {
-                            this.$wire.watch(config.modelName, (newVal) => {
+                        const watchFn = typeof this.$wire.$watch === 'function'
+                            ? this.$wire.$watch.bind(this.$wire)
+                            : (typeof this.$wire.watch === 'function' ? this.$wire.watch.bind(this.$wire) : null);
+
+                        if (watchFn) {
+                            this._unwatch = watchFn(config.modelName, (newVal) => {
                                 this.handleExternalWireChange(newVal);
                             });
                         }
+                    }
+                },
+
+                destroy() {
+                    clearTimeout(this._debounceTimer);
+                    this.abortPending();
+                    this._tokenObserver?.disconnect();
+                    this._tokenObserver = null;
+                    this._resizeObserver?.disconnect();
+                    this._resizeObserver = null;
+                    if (typeof this._unwatch === 'function') {
+                        this._unwatch();
+                        this._unwatch = null;
+                    }
+                },
+
+                onContextChanged() {
+                    clearTimeout(this._debounceTimer);
+                    this.abortPending();
+                    this._resolveSeq++;
+                    const wasOpen = this.open;
+                    this.loading = false;
+                    this.items = [];
+                    this.hasMore = false;
+                    this.nextOffset = null;
+                    this.activeIndex = -1;
+
+                    if (wasOpen && this.query.trim().length >= config.min) {
+                        this.fetchResults(this.query.trim(), 0, false);
+                    } else {
+                        this.open = false;
                     }
                 },
 
@@ -90,6 +164,7 @@
                 },
 
                 async resolvePresetValues(values) {
+                    const seq = ++this._resolveSeq;
                     try {
                         const res = await fetch(config.endpoint, {
                             method: 'POST',
@@ -99,12 +174,13 @@
                                 'X-CSRF-TOKEN': this.csrfToken(),
                             },
                             body: JSON.stringify({
-                                token: config.token,
+                                token: this.token,
                                 resolve: values,
                             }),
                         });
-                        if (!res.ok) return;
+                        if (!res.ok || seq !== this._resolveSeq) return;
                         const data = await res.json();
+                        if (seq !== this._resolveSeq) return;
                         this.selected = Array.isArray(data.items) ? data.items : [];
                         if (!config.multiple && this.selected.length > 0) {
                             this.query = this.selected[0].label ?? '';
@@ -155,7 +231,7 @@
                 },
 
                 async fetchResults(term, offset = 0, append = false) {
-                    const cacheKey = `${config.token}::${term}::${offset}`;
+                    const cacheKey = `${this.ctx || this.token}::${term}::${offset}`;
                     const cached = window.__xFormSearchCache.get(cacheKey);
                     if (cached) {
                         this.applyResponse(cached, append);
@@ -179,7 +255,7 @@
                                 'X-CSRF-TOKEN': this.csrfToken(),
                             },
                             body: JSON.stringify({
-                                token: config.token,
+                                token: this.token,
                                 q: term,
                                 offset: offset,
                             }),
@@ -252,14 +328,16 @@
 
                     if (config.multiple) {
                         const exists = this.isSelected(item);
-                        if (!exists) {
+                        if (exists) {
+                            const val = String(item.value);
+                            this.selected = this.selected.filter((s) => String(s.value) !== val);
+                            this.syncWire();
+                            this.announcement = `${item.label ?? 'Item'} removed. ${this.selected.length} selected`;
+                        } else {
                             this.selected = [...this.selected, item];
                             this.syncWire();
+                            this.announcement = `${item.label ?? 'Item'} added. ${this.selected.length} selected`;
                         }
-                        this.query = '';
-                        this.items = [];
-                        this.open = false;
-                        this.activeIndex = -1;
                         this.$nextTick(() => this.$refs.input?.focus());
                     } else {
                         this.selected = [item];
@@ -270,10 +348,17 @@
                     }
                 },
 
-                removeChip(index) {
+                removeBadge(index) {
+                    const removed = this.selected[index];
                     this.selected = this.selected.filter((_, i) => i !== index);
                     this.syncWire();
+                    this.announcement = `${removed?.label ?? 'Item'} removed. ${this.selected.length} selected`;
                     this.$nextTick(() => this.$refs.input?.focus());
+                },
+
+                clearAll() {
+                    this.clearSelection(true);
+                    this.announcement = 'All selections cleared';
                 },
 
                 clearSelection(refocus = true) {
@@ -298,7 +383,7 @@
 
                 onKeydown(e) {
                     if (e.key === 'Backspace' && config.multiple && this.query === '' && this.selected.length > 0) {
-                        this.removeChip(this.selected.length - 1);
+                        this.removeBadge(this.selected.length - 1);
                         return;
                     }
 
@@ -351,18 +436,27 @@
 @php
     $isLive = $live || $attributes->has('live') || $component->hasLiveModifier($attributes);
     $token = $component->searchToken();
+    $ctxHash = $component->contextHash();
     $endpointUrl = $component->endpointUrl();
 
-    // Resolve initial selected items server-side for edit forms
+    // Resolve initial selected items server-side for edit forms (skip on Livewire update requests since root is wire:ignored)
     $initialWireValue = null;
     if (isset($__livewire) && $model) {
         $initialWireValue = data_get($__livewire, $model);
     }
-    $initialSelected = $component->resolveInitialSelection($initialWireValue);
+    $isLivewireUpdate = isset($__livewire) && request()->hasHeader('X-Livewire');
+    $initialSelected = $isLivewireUpdate ? [] : $component->resolveInitialSelection($initialWireValue);
+
+    $isMultiSelect = $multiple && $mode === 'select';
+    $isInlineBadges = $isMultiSelect && $badges === 'inline';
+    $isInvalid = $invalid || $errors->has($rule);
+    $describedBy = trim(implode(' ', array_filter([
+        $isMultiSelect ? "badges-{$uuid}" : null,
+        $errors->has($rule) ? "error-{$uuid}" : null,
+    ])));
 
     $searchConfig = [
         'uuid' => $uuid,
-        'token' => $token,
         'endpoint' => $endpointUrl,
         'csrf' => csrf_token(),
         'modelName' => $model,
@@ -402,6 +496,12 @@
 {{ $prepend }}
 
 <div
+    id="xf-token-{{ $uuid }}"
+    data-xf-token="{{ $token }}"
+    data-xf-ctx="{{ $ctxHash }}"
+    class="contents"
+>
+<div
     wire:ignore
     wire:key="xf-search-{{ $uuid }}"
     x-data="xFormSearch({{ Js::from($searchConfig) }})"
@@ -419,43 +519,38 @@
         @endif
     @endif
 
-    {{-- Multi-select chips --}}
-    @if ($multiple && $mode === 'select')
-        <div x-show="selected.length > 0" x-cloak class="flex flex-wrap gap-1.5 mb-1.5">
-            <template x-for="(chip, cIdx) in selected" :key="'chip-' + chip.value">
-                <span class="{{ config('x-form.search.chip') }}">
-                    @if (isset($chip))
-                        {{ $chip }}
-                    @else
-                        <span x-text="chip.label"></span>
-                    @endif
-                    <button
-                        type="button"
-                        @click="removeChip(cIdx)"
-                        class="{{ config('x-form.search.chip_remove') }}"
-                        :aria-label="'Remove ' + chip.label"
-                    >
-                        <svg class="size-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                            <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
-                        </svg>
-                    </button>
-                </span>
-            </template>
-        </div>
-    @endif
-
     {{-- Input wrapper with magnetic loading ring/beam --}}
     @php
         $hasLoading = $component->loadingEnabled();
+        $inputClasses = $isInlineBadges
+            ? [config('x-form.search.css.inline_input', 'xf-search-inline-input') . ' flex-1 min-w-[120px] bg-transparent outline-none']
+            : [
+                config('x-form.input'),
+                'pr-9',
+                config('x-form.invalid') => $isInvalid,
+            ];
     @endphp
     <div
         x-ref="anchorEl"
-        class="relative w-full rounded-lg"
+        @if ($isInlineBadges)
+            @click="$refs.input?.focus()"
+        @endif
+        @class([
+            'relative w-full rounded-lg',
+            config('x-form.search.css.inline_box', 'xf-search-inline-box') => $isInlineBadges,
+            config('x-form.invalid') => $isInlineBadges && $isInvalid,
+        ])
         @if ($hasLoading)
             :data-xf-loading="loading ? '' : null"
             data-xf-loading-style="{{ $component->loadingStyle() }}"
         @endif
     >
+        @if ($isInlineBadges)
+            <div id="badges-{{ $uuid }}" role="list" aria-label="Selected items" class="contents">
+                @include('x-form::_search-badge', ['badgeSlot' => $badge ?? null])
+            </div>
+        @endif
+
         <input
             x-ref="input"
             x-model="query"
@@ -465,15 +560,11 @@
             {{
                 $component->cleanAttributes($attributes)
                     ->except([
-                        'provider', 'mode', 'multiple', 'results', 'limit', 'debounce', 'min', 'value',
+                        'provider', 'mode', 'multiple', 'badges', 'results', 'limit', 'debounce', 'min', 'value',
                         'display-value', 'displayValue', 'display-values', 'displayValues',
                         'context', 'endpoint', 'navigate', 'wire:model', 'wire:model.live',
                     ])
-                    ->class([
-                        config('x-form.input'),
-                        'pr-9',
-                        config('x-form.invalid') => $invalid || $errors->has($rule),
-                    ])
+                    ->class($inputClasses)
                     ->merge([
                         'id' => $uuid,
                         'type' => 'text',
@@ -487,21 +578,34 @@
             :aria-expanded="open.toString()"
             :aria-activedescendant="activeIndex >= 0 ? `option-{{ $uuid }}-${activeIndex}` : null"
             :aria-busy="loading.toString()"
-            @if ($errors->has($rule))
+            @if ($describedBy !== '')
+                aria-describedby="{{ $describedBy }}"
+            @endif
+            @if ($isInvalid)
                 aria-invalid="true"
-                aria-describedby="error-{{ $uuid }}"
             @endif
         />
 
-        {{-- Clear button for single-select when not loading --}}
-        @if ($mode === 'select' && ! $multiple)
+        @if ($isInlineBadges)
+            <button
+                type="button"
+                x-show="selected.length > 0"
+                x-cloak
+                @click.stop="clearAll()"
+                aria-label="Clear all selections"
+                class="{{ config('x-form.search.css.clear_all', 'xf-search-clear-all') }} ml-auto shrink-0"
+            >
+                Clear
+            </button>
+        @elseif ($mode === 'select' && ! $multiple)
+            {{-- Clear button for single-select when not loading --}}
             <button
                 type="button"
                 x-show="!loading && (query.length > 0 || selected.length > 0)"
                 x-cloak
                 @click="clearSelection()"
                 aria-label="Clear selection"
-                class="xf-search-clear"
+                class="{{ config('x-form.search.css.clear', 'xf-search-clear') }}"
             >
                 <svg class="size-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                     <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
@@ -509,6 +613,30 @@
             </button>
         @endif
     </div>
+
+    {{-- Multi-select badge tray below input (default badges="below") --}}
+    @if ($isMultiSelect && ! $isInlineBadges)
+        <div
+            id="badges-{{ $uuid }}"
+            role="list"
+            aria-label="Selected items"
+            x-show="selected.length > 0"
+            x-cloak
+            class="mt-2 flex flex-wrap items-center gap-1.5"
+        >
+            @include('x-form::_search-badge', ['badgeSlot' => $badge ?? null])
+            <button
+                type="button"
+                x-show="selected.length > 1"
+                x-cloak
+                @click="clearAll()"
+                aria-label="Clear all selections"
+                class="{{ config('x-form.search.css.clear_all', 'xf-search-clear-all') }}"
+            >
+                Clear all (<span x-text="selected.length"></span>)
+            </button>
+        </div>
+    @endif
 
     {{-- Screen-reader live region --}}
     <div class="sr-only" aria-live="polite" x-text="announcement"></div>
@@ -522,9 +650,10 @@
         x-transition.opacity.duration.150ms
         id="listbox-{{ $uuid }}"
         role="listbox"
+        @if ($multiple) aria-multiselectable="true" @endif
         :aria-busy="loading.toString()"
-        :style="`width:${anchorWidth}px`"
-        class="{{ config('x-form.dropdown.background') }} z-50 max-h-72"
+        :style="{ width: `${anchorWidth}px` }"
+        class="{{ config('x-form.search.css.dropdown', 'xf-search-menu') }}"
     >
         {{-- Loading skeleton --}}
         <div x-show="loading && items.length === 0">
@@ -533,22 +662,22 @@
             @else
                 <div class="px-4 py-2.5 space-y-2.5" aria-hidden="true">
                     <div class="space-y-1.5">
-                        <div class="xf-search-skeleton w-2/3"></div>
-                        <div class="xf-search-skeleton w-1/2 opacity-60"></div>
+                        <div class="{{ config('x-form.search.css.skeleton', 'xf-search-skeleton') }} w-2/3"></div>
+                        <div class="{{ config('x-form.search.css.skeleton', 'xf-search-skeleton') }} w-1/2 opacity-60"></div>
                     </div>
                     <div class="space-y-1.5">
-                        <div class="xf-search-skeleton w-3/4"></div>
-                        <div class="xf-search-skeleton w-2/5 opacity-60"></div>
+                        <div class="{{ config('x-form.search.css.skeleton', 'xf-search-skeleton') }} w-3/4"></div>
+                        <div class="{{ config('x-form.search.css.skeleton', 'xf-search-skeleton') }} w-2/5 opacity-60"></div>
                     </div>
                     <div class="space-y-1.5">
-                        <div class="xf-search-skeleton w-1/2"></div>
+                        <div class="{{ config('x-form.search.css.skeleton', 'xf-search-skeleton') }} w-1/2"></div>
                     </div>
                 </div>
             @endif
         </div>
 
         {{-- Empty state --}}
-        <div x-show="!loading && items.length === 0" class="{{ config('x-form.search.empty') }}">
+        <div x-show="!loading && items.length === 0" class="{{ config('x-form.search.css.empty', 'xf-search-empty') }}">
             @if (isset($empty))
                 {{ $empty }}
             @else
@@ -557,66 +686,77 @@
         </div>
 
         {{-- Results list --}}
-        <template x-for="(item, index) in items" :key="'opt-' + index + '-' + item.value">
-            <div
-                :id="`option-{{ $uuid }}-${index}`"
-                role="option"
-                :aria-selected="(activeIndex === index || isSelected(item)).toString()"
-                @mouseenter="activeIndex = index"
-                @click="selectItem(item)"
-                :class="{
-                    'xf-search-item-active': activeIndex === index,
-                    'disabled': isSelected(item)
-                }"
-                class="{{ config('x-form.dropdown.item') }} flex-row! items-center! gap-3!"
-            >
-                @if (isset($row))
-                    {{ $row }}
-                @else
-                    {{-- Optional image (left) --}}
-                    <template x-if="item.image">
-                        <img
-                            :src="item.image"
-                            alt=""
-                            loading="lazy"
-                            referrerpolicy="no-referrer"
-                            x-on:error="$el.style.visibility = 'hidden'"
-                            class="size-9 shrink-0 rounded-sm object-cover bg-black/5"
-                        >
-                    </template>
+        <div class="{{ config('x-form.search.css.list', 'xf-search-list') }}" x-show="items.length > 0">
+            <template x-for="(item, index) in items" :key="'opt-' + index + '-' + item.value">
+                <div
+                    :id="`option-{{ $uuid }}-${index}`"
+                    role="option"
+                    :aria-selected="(activeIndex === index || isSelected(item)).toString()"
+                    @mouseenter="activeIndex = index"
+                    @click="selectItem(item)"
+                    :class="{
+                        '{{ config('x-form.search.css.item_active', 'xf-search-item-active') }}': activeIndex === index,
+                        '{{ config('x-form.search.css.item_selected', 'xf-search-item-selected') }}': multiple && isSelected(item),
+                        'disabled': !multiple && isSelected(item)
+                    }"
+                    class="{{ config('x-form.search.css.item', 'xf-search-item') }}"
+                >
+                    @if (isset($row))
+                        {{ $row }}
+                    @else
+                        {{-- Optional image (left) --}}
+                        <template x-if="item.image">
+                            <img
+                                :src="item.image"
+                                alt=""
+                                loading="lazy"
+                                referrerpolicy="no-referrer"
+                                x-on:error="$el.style.visibility = 'hidden'"
+                                class="size-9 shrink-0 rounded-sm object-cover bg-black/5 dark:bg-white/10"
+                            >
+                        </template>
 
-                    {{-- Label + sublabel, vertically centered next to the image --}}
-                    <span class="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
-                        <span class="truncate font-medium leading-tight" x-text="item.label"></span>
-                        <span
-                            x-show="item.sublabel"
-                            class="xf-search-sublabel truncate leading-tight"
-                            x-text="item.sublabel"
-                        ></span>
-                    </span>
+                        {{-- Label + sublabel, vertically centered next to the image --}}
+                        <span class="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
+                            <span class="truncate font-medium leading-tight" x-text="item.label"></span>
+                            <span
+                                x-show="item.sublabel"
+                                class="{{ config('x-form.search.css.sublabel', 'xf-search-sublabel') }} truncate leading-tight"
+                                x-text="item.sublabel"
+                            ></span>
+                        </span>
 
-                    {{-- Trailing (right): custom text/badge, else arrow when url is set --}}
-                    <template x-if="item.trailing">
-                        <span
-                            class="ml-auto shrink-0 text-xs"
-                            :class="item.trailing.badge
-                                ? 'rounded-full px-2 py-0.5 font-medium ' + badgeColor(item.trailing.color)
-                                : 'xf-search-sublabel'"
-                            x-text="item.trailing.text"
-                        ></span>
-                    </template>
-                    <template x-if="!item.trailing && item.url">
-                        <svg class="ml-auto size-4 shrink-0 opacity-50" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                            <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 0 1 .02-1.06L11.168 10 7.23 6.29a.75.75 0 1 1 1.04-1.08l4.5 4.25a.75.75 0 0 1 0 1.08l-4.5 4.25a.75.75 0 0 1-1.06-.02Z" clip-rule="evenodd" />
-                        </svg>
-                    </template>
-                @endif
-            </div>
-        </template>
+                        {{-- Trailing (right): custom text/badge, else arrow when url is set --}}
+                        <template x-if="item.trailing">
+                            <span
+                                class="ml-auto shrink-0 text-xs"
+                                :class="item.trailing.badge
+                                    ? 'rounded-full px-2 py-0.5 font-medium ' + badgeColor(item.trailing.color)
+                                    : '{{ config('x-form.search.css.sublabel', 'xf-search-sublabel') }}'"
+                                x-text="item.trailing.text"
+                            ></span>
+                        </template>
+                        <template x-if="!item.trailing && item.url">
+                            <svg class="ml-auto size-4 shrink-0 opacity-50" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 0 1 .02-1.06L11.168 10 7.23 6.29a.75.75 0 1 1 1.04-1.08l4.5 4.25a.75.75 0 0 1 0 1.08l-4.5 4.25a.75.75 0 0 1-1.06-.02Z" clip-rule="evenodd" />
+                            </svg>
+                        </template>
+                        @if ($isMultiSelect)
+                            <span
+                                x-show="isSelected(item)"
+                                :class="item.trailing ? 'ml-1.5' : 'ml-auto'"
+                                class="xf-icon xf-icon-check {{ config('x-form.search.css.item_check', 'xf-search-item-check') }}"
+                                aria-hidden="true"
+                            ></span>
+                        @endif
+                    @endif
+                </div>
+            </template>
+        </div>
 
         {{-- Result volume footer: limit hint / load more / paginate --}}
         @if ($results === 'limit')
-            <div x-show="hasMore" class="{{ config('x-form.search.hint') }}">
+            <div x-show="hasMore" class="{{ config('x-form.search.css.hint', 'xf-search-hint') }}">
                 Showing top {{ $limit }} results. Type more characters to refine your search.
             </div>
         @elseif ($results === 'more')
@@ -625,32 +765,33 @@
                 x-show="hasMore"
                 @click="loadMore()"
                 :disabled="loading"
-                class="{{ config('x-form.search.load_more') }}"
+                class="{{ config('x-form.search.css.load_more', 'xf-search-load-more') }}"
             >
                 <span x-show="!loading">Load more results</span>
                 <span x-show="loading">Loading...</span>
             </button>
         @elseif ($results === 'paginate')
-            <div x-show="lastPage > 1" class="{{ config('x-form.search.hint') }} flex items-center justify-between gap-2">
+            <div x-show="lastPage > 1" class="{{ config('x-form.search.css.hint', 'xf-search-hint') }} flex items-center justify-between gap-2">
                 <span x-text="`Page ${currentPage} of ${lastPage} (${total ?? 0} total)`"></span>
                 <div class="flex items-center gap-1">
                     <button
                         type="button"
                         @click="goToPage(currentPage - 1)"
                         :disabled="currentPage <= 1 || loading"
-                        class="xf-search-page-btn"
+                        class="{{ config('x-form.search.css.page_btn', 'xf-search-page-btn') }}"
                     >Prev</button>
                     <button
                         type="button"
                         @click="goToPage(currentPage + 1)"
                         :disabled="currentPage >= lastPage || loading"
-                        class="xf-search-page-btn"
+                        class="{{ config('x-form.search.css.page_btn', 'xf-search-page-btn') }}"
                     >Next</button>
                 </div>
             </div>
         @endif
     </div>
     </template>
+</div>
 </div>
 
 {{ $append }}

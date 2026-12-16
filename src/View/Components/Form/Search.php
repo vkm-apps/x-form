@@ -8,6 +8,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Route;
 use InvalidArgumentException;
 use VkmApps\XForm\Search\SearchManager;
+use WeakMap;
 
 class Search extends FormElement
 {
@@ -17,6 +18,7 @@ class Search extends FormElement
         public ?string $provider = null,
         public string $mode = 'select',
         public bool $multiple = false,
+        public string $badges = 'below',
         public string $results = 'limit',
         public ?int $limit = null,
         public ?int $debounce = null,
@@ -50,6 +52,31 @@ class Search extends FormElement
         if (! in_array($this->results, ['limit', 'more', 'paginate'], true)) {
             $this->results = 'limit';
         }
+
+        if (! in_array($this->badges, ['below', 'inline'], true)) {
+            $this->badges = 'below';
+        }
+    }
+
+    /**
+     * Compute a stable hash representing the search configuration and context.
+     */
+    public function contextHash(): string
+    {
+        if (! $this->provider) {
+            throw new InvalidArgumentException('<x-form.search> requires a `provider` attribute.');
+        }
+
+        /** @var SearchManager $manager */
+        $manager = app(SearchManager::class);
+
+        return substr(sha1(json_encode([
+            'provider' => $manager->resolveProviderClass($this->provider),
+            'context' => $this->context,
+            'results' => $this->results,
+            'limit' => $this->limit,
+            'min' => $this->min,
+        ], JSON_THROW_ON_ERROR)), 0, 16);
     }
 
     /**
@@ -59,6 +86,16 @@ class Search extends FormElement
     {
         if (! $this->provider) {
             throw new InvalidArgumentException('<x-form.search> requires a `provider` attribute.');
+        }
+
+        /** @var WeakMap<object, array<string, string>>|null $tokenCache */
+        static $tokenCache = null;
+        $tokenCache ??= new WeakMap();
+
+        $request = request();
+        $cacheKey = $this->contextHash() . '|' . (string) (auth()->id() ?? '');
+        if (is_object($request) && isset($tokenCache[$request][$cacheKey])) {
+            return $tokenCache[$request][$cacheKey];
         }
 
         /** @var SearchManager $manager */
@@ -72,7 +109,15 @@ class Search extends FormElement
             'provider' => $manager->resolveProviderClass($this->provider),
         ];
 
-        return $manager->createToken($payload);
+        $token = $manager->createToken($payload);
+
+        if (is_object($request)) {
+            $perRequest = $tokenCache[$request] ?? [];
+            $perRequest[$cacheKey] = $token;
+            $tokenCache[$request] = $perRequest;
+        }
+
+        return $token;
     }
 
     /**
@@ -129,14 +174,34 @@ class Search extends FormElement
 
         /** @var SearchManager $manager */
         $manager = app(SearchManager::class);
-        $provider = app($manager->resolveProviderClass($this->provider));
+        $providerClass = $manager->resolveProviderClass($this->provider);
+
+        /** @var WeakMap<object, array<string, array<int, array<string, mixed>>>>|null $selectionCache */
+        static $selectionCache = null;
+        $selectionCache ??= new WeakMap();
 
         $request = request();
+        $cacheKey = sha1(json_encode([$providerClass, $values, $this->context, auth()->id()], JSON_THROW_ON_ERROR));
+
+        if (is_object($request) && isset($selectionCache[$request][$cacheKey])) {
+            return $selectionCache[$request][$cacheKey];
+        }
+
+        $provider = app($providerClass);
+
         if (! $provider->authorize($request)) {
             return [];
         }
 
-        return $provider->resolveValues($request, $values, $this->context);
+        $resolved = $provider->resolveValues($request, $values, $this->context);
+
+        if (is_object($request)) {
+            $perRequest = $selectionCache[$request] ?? [];
+            $perRequest[$cacheKey] = $resolved;
+            $selectionCache[$request] = $perRequest;
+        }
+
+        return $resolved;
     }
 
     public function render(): View|Closure|string

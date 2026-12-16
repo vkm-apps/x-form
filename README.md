@@ -132,7 +132,7 @@ Here is a summary of the available Blade components and their key features:
 | [`<x-form.password>`](#password) | Password entry | Interactive visibility toggle (eye/eye-off icon) |
 | [`<x-form.code>`](#code-and-two-factor-confirmation) | Verification & OTP codes | Auto-advance focus, paste distribution, configurable digits & groups |
 | [`<x-form.select>`](#select-and-dropdown) | Select dropdowns | Rich searchable dropdowns, grouped & HTML options, native select fallback |
-| [`<x-form.search>`](#async-search) | Async search combobox | Server-backed `SearchProvider` search, single/multi chips, link/action modes |
+| [`<x-form.search>`](#async-search) | Async search combobox | Server-backed `SearchProvider` search, single/multi badges, link/action modes |
 | [`<x-form.country>`](#country-selector) | Country selector | 250 countries (249 ISO + `XK`), searchable by name/ISO, Tailwind-styled flags |
 | [`<x-flag>`](#standalone-flags) | Standalone flag | Single sprite, resize/shape with Tailwind classes (`w-6`, `rounded-full`, `square`) |
 | [`<x-form.phone>`](#phone-input) | International phone input | Dial-code picker, `AsYouType`, on-blur rescue, `libphonenumber` backend |
@@ -497,12 +497,12 @@ class CustomerSearch extends SearchProvider
 | Key | Type | Where it appears |
 |---|---|---|
 | `value` | `mixed` | Submitted value (hidden input / `wire:model`). |
-| `label` | `string` | Primary row text, selected chip label, and input text. |
+| `label` | `string` | Primary row text, selected badge label, and input text. |
 | `sublabel` | `?string` | Muted secondary line below `label` (vertically centered with `image`). |
 | `image` | `?string` | Optional `rounded-sm` 36px thumbnail on the left (`http(s)://`, `/path`, or raster `data:image/*`). |
 | `trailing` | `string\|array\|null` | Optional right-side text or badge (`['text' => '...', 'type' => 'badge', 'color' => 'gray\|green\|red\|yellow\|blue\|purple']`). |
 | `url` | `?string` | Redirect target in `mode="links"`. Displays a right chevron when `trailing` is omitted. |
-| `meta` | `array` | Extra payload exposed to custom `$row` / `$chip` slots and `x-form:search-action` events (never put secrets here). |
+| `meta` | `array` | Extra payload exposed to custom `$row` / `$badge` slots and `x-form:search-action` events (never put secrets here). |
 
 > [!NOTE]
 > **Requirements & Search Normalization:**
@@ -522,6 +522,13 @@ In `config/x-form.php`:
     'providers' => [
         'customers' => \App\Search\CustomerSearch::class,
     ],
+    'css' => [
+        // Override or append Tailwind classes to any search part:
+        // inline_box, inline_input, dropdown, list, item, item_active, item_selected,
+        // item_check, sublabel, badge, badge_remove, clear, clear_all, hint, empty,
+        // load_more, page_btn, skeleton
+        'badge' => 'xf-search-badge rounded-full',
+    ],
 ],
 ```
 
@@ -530,8 +537,47 @@ In your Blade view:
 ```blade
 <x-form.search provider="customers" model="customer_id" label="Customer" live />
 <x-form.search provider="customers" model="assignee_ids" label="Assignees" multiple />
+<x-form.search provider="customers" model="assignee_ids" label="Assignees" multiple badges="inline" />
 <x-form.search :provider="\App\Search\CustomerSearch::class" mode="links" navigate />
 ```
+
+#### Component Properties
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `provider` | `string` | *required* | Alias from `x-form.search.providers` or a `SearchProvider` FQCN. |
+| `model` | `string\|null` | `null` | Livewire property name (also derives `name` and validation `rule`). |
+| `mode` | `string` | `'select'` | `'select'`, `'links'` (navigates to `item.url`), or `'action'` (dispatches `x-form:search-action`). |
+| `multiple` | `bool` | `false` | Enable multi-selection in `select` mode. Keeps the dropdown open with the current query and results list intact so you can toggle multiple items rapidly; clear the search input to reset results. |
+| `badges` | `string` | `'below'` | Multi-select badge placement: `'below'` (badge tray + `Clear all (N)`) or `'inline'` (inside the input box with `Clear` button and `Backspace` removal). |
+| `results` | `string` | `'limit'` | Result volume mode: `'limit'` (truncation hint), `'more'` (`Load more results` button), or `'paginate'` (`Prev` / `Next` pagination). |
+| `limit` | `int\|null` | `10` | Max items per request (`x-form.search.limit`). |
+| `debounce` | `int\|null` | `300` | Input debounce in milliseconds (`x-form.search.debounce`). |
+| `min` | `int\|null` | `2` | Minimum characters before querying (`x-form.search.min_chars`). |
+| `value` | `mixed` | `null` | Initial value (or array of values for `multiple`) on non-Livewire edit forms. |
+| `display-value` / `display-values` | `mixed\|array` | `null` / `[]` | Manual label overrides for initial values (skips server-side `resolveValues()`). |
+| `context` | `array` | `[]` | Extra context passed to `SearchProvider::query()` and `resolveValues()`. |
+| `endpoint` | `string\|null` | `null` | Custom endpoint URL (defaults to `route('x-form.search')`). |
+| `live` | `bool` | `false` | Sync `wire:model` immediately on selection/removal (`wire:model.live` also supported). |
+| `navigate` | `bool` | `false` | Use `Livewire.navigate()` instead of full-page navigation in `mode="links"`. |
+
+**Named slots:** `row` (custom result row), `badge` (custom selected badge), `empty` (custom empty state), `loadingSlot` (custom loading skeleton), `prepend`, and `append`.
+
+#### Multi-Select Behavior & Badge Placement (`badges`)
+
+When `multiple` is enabled in `mode="select"`:
+- **Persistent results while selecting:** Clicking or pressing `Enter` on a result toggles its selection (adding or removing its badge) without closing the dropdown, clearing the search query, or resetting the results list. Clear or edit the search input to reset or refine results.
+- **`badges="below"` *(default)*:** Full-width input with a badge tray and `Clear all (N)` button below the input.
+- **`badges="inline"`:** Badges and input share a single bordered box with an inline `Clear` button and `Backspace` removal.
+
+> [!NOTE]
+> Use `badges="inline"` rather than `inline` on `<x-form.search>` — `inline` is reserved on `<x-form.select>` and `<x-form.country>` for placing the label beside the control.
+
+#### Dynamic `$context` & Security
+
+- **Livewire `$context` sync:** Pass `:context="['company_id' => $company_id]"` without adding a `wire:key` wrapper. When `$context` changes, `<x-form.search>` swaps its encrypted token in place without remounting or losing input focus, aborts pending requests, clears stale dropdown items (or re-runs the query if the dropdown was open), and preserves `query` and `selected`.
+- **Selection invalidation:** If a `$context` change invalidates the current selection, clear or revalidate the bound property in your Livewire `updatedX()` hook (`$wire.$watch` automatically syncs the cleared value back to the component).
+- **Security & rate limiting:** Encrypted search tokens are bound to the authenticated user (`auth()->id()`), `SearchProvider::query($request, $context)` must always scope by the authenticated user, and `Route::xFormSearch()` applies `throttle:60,1` by default (configurable via `x-form.search.throttle`).
 
 ---
 
@@ -1123,6 +1169,7 @@ All X-Form components use lightweight `.xf-*` CSS classes defined inside `@layer
 .dark {
     --xf-border-color: rgb(255 255 255 / 0.4);
     --xf-accent: #34d399;
+    --xf-accent-ring: rgb(52 211 153 / 0.3);
 }
 
 /* Optional Tier 2 component-level override */
@@ -1159,12 +1206,12 @@ X-Form scopes its loading overlays strictly to `data-xf-loading`, so Livewire's 
 | :--- | :--- |
 | Input (`.xf-input`) | `--xf-input-bg`, `--xf-input-border`, `--xf-input-border-width`, `--xf-input-border-hover`, `--xf-input-radius`, `--xf-input-text`, `--xf-input-text-size`, `--xf-input-padding-x`, `--xf-input-padding-y`, `--xf-input-accent`, `--xf-input-ring` |
 | Textarea (`.xf-textarea`) | `--xf-textarea-bg`, `--xf-textarea-border`, `--xf-textarea-border-width`, `--xf-textarea-border-hover`, `--xf-textarea-radius`, `--xf-textarea-text`, `--xf-textarea-text-size`, `--xf-textarea-padding-x`, `--xf-textarea-padding-y`, `--xf-textarea-accent`, `--xf-textarea-ring` |
-| Dropdown / Select | `--xf-dropdown-bg`, `--xf-dropdown-surface`, `--xf-dropdown-border`, `--xf-dropdown-menu-border`, `--xf-dropdown-border-width`, `--xf-dropdown-border-hover`, `--xf-dropdown-radius`, `--xf-dropdown-text`, `--xf-dropdown-text-size`, `--xf-dropdown-padding-x`, `--xf-dropdown-padding-y`, `--xf-dropdown-accent`, `--xf-dropdown-ring` |
+| Dropdown / Select | `--xf-dropdown-bg`, `--xf-dropdown-surface`, `--xf-dropdown-border`, `--xf-dropdown-menu-border`, `--xf-dropdown-border-width`, `--xf-dropdown-border-hover`, `--xf-dropdown-radius`, `--xf-dropdown-text`, `--xf-dropdown-text-size`, `--xf-dropdown-padding-x`, `--xf-dropdown-padding-y`, `--xf-dropdown-accent`, `--xf-dropdown-ring`, `--xf-dropdown-item-hover`, `--xf-dropdown-item-selected` |
 | Phone | `--xf-phone-bg`, `--xf-phone-border`, `--xf-phone-border-width`, `--xf-phone-border-hover`, `--xf-phone-radius`, `--xf-phone-text`, `--xf-phone-padding-x`, `--xf-phone-padding-y`, `--xf-phone-accent`, `--xf-phone-ring` |
 | Code / OTP | `--xf-code-bg`, `--xf-code-border`, `--xf-code-border-width`, `--xf-code-border-hover`, `--xf-code-radius`, `--xf-code-text` |
 | Checkbox & Radio | `--xf-checkbox-bg`, `--xf-checkbox-border`, `--xf-checkbox-radius`, `--xf-radio-border` |
 | Upload | `--xf-upload-bg`, `--xf-upload-border`, `--xf-upload-border-width`, `--xf-upload-border-hover`, `--xf-upload-radius`, `--xf-upload-text` |
-| Search | `--xf-search-chip-bg`, `--xf-search-text` |
+| Search | `--xf-search-badge-bg`, `--xf-search-badge-bg-hover`, `--xf-search-badge-text`, `--xf-search-badge-border`, `--xf-search-badge-border-hover`, `--xf-search-text` |
 
 #### Complete `--xf-*` Tier 1 Token Reference
 
@@ -1190,11 +1237,11 @@ X-Form scopes its loading overlays strictly to `data-xf-loading`, so Livewire's 
 | `--xf-border-color` | `rgb(0 0 0 / 0.3)` | `rgb(255 255 255 / 0.35)` | Default field border |
 | `--xf-border-hover` | `rgb(0 0 0 / 0.5)` | `rgb(255 255 255 / 0.6)` | Hover border & checked checkbox border |
 | `--xf-border-subtle` | `rgb(0 0 0 / 0.15)` | `rgb(255 255 255 / 0.2)` | Dropdown menus, upload cards, check/radio boxes |
-| `--xf-divider-color` | `rgb(0 0 0 / 0.1)` | `rgb(255 255 255 / 0.1)` | Dividers, progress tracks, search footers |
+| `--xf-divider-color` | `rgb(15 23 42 / 0.06)` | `rgb(241 245 249 / 0.07)` | Dividers, progress tracks, search footers |
 | `--xf-surface` | `rgb(255 255 255 / 0.95)` | `rgb(24 24 27 / 0.95)` | Dropdown menu surface |
 | `--xf-surface-subtle` | `rgb(0 0 0 / 0.02)` | `rgb(255 255 255 / 0.04)` | Dropzone, upload cards, editor toolbar |
 | `--xf-surface-hover` | `rgb(0 0 0 / 0.05)` | `rgb(255 255 255 / 0.1)` | Hover background on dropdown items & buttons |
-| `--xf-surface-chip` | `rgb(0 0 0 / 0.08)` | `rgb(255 255 255 / 0.12)` | Search chips & native file button background |
+| `--xf-surface-badge` | `rgb(0 0 0 / 0.08)` | `rgb(255 255 255 / 0.12)` | Search badges & native file button background |
 | `--xf-input-search-bg` | `#f4f4f5` | `rgb(39 39 42 / 0.9)` | Dropdown inner search input background |
 
 ##### Accent, Validation & State
